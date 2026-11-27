@@ -1,0 +1,23 @@
+{
+  "appName": "Hozirkku",
+  "slogan": "Not tomorrow. Not later. Now.",
+  "home": "Home",
+  "today": "Today",
+  "tasks": "Today's tasks",
+  "schedule": "Daily routine",
+  "history": "History",
+  "statistics": "Statistics",
+  "settings": "Settings",
+  "language": "Language",
+  "theme": "Appearance",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "completed": "Completed",
+  "remaining": "Remaining",
+  "addTask": "Add task",
+  "save": "Save",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "delete": "Delete"
+}

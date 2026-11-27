@@ -1,0 +1,23 @@
+{
+  "appName": "Hozirkku",
+  "slogan": "Ertaga emas. Keyin emas. Hozir.",
+  "home": "Bosh sahifa",
+  "today": "Bugun",
+  "tasks": "Bugungi vazifalar",
+  "schedule": "Kun tartibi",
+  "history": "Tarix",
+  "statistics": "Statistika",
+  "settings": "Sozlamalar",
+  "language": "Til",
+  "theme": "Ko‘rinish",
+  "light": "Yorug‘",
+  "dark": "Qorong‘i",
+  "system": "Tizimga mos",
+  "completed": "Bajarildi",
+  "remaining": "Qoldi",
+  "addTask": "Vazifa qo‘shish",
+  "save": "Saqlash",
+  "cancel": "Bekor qilish",
+  "edit": "Tahrirlash",
+  "delete": "O‘chirish"
+}
