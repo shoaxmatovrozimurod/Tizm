@@ -9,6 +9,8 @@ import {
   useSettings,
 } from '@/context/SettingsContext';
 
+import { TasksProvider } from '@/context/TasksContext';
+
 SplashScreen.preventAutoHideAsync();
 
 function AppLayout() {
@@ -25,7 +27,9 @@ function AppLayout() {
 export default function RootLayout() {
   return (
     <SettingsProvider>
-      <AppLayout />
+      <TasksProvider>
+        <AppLayout />
+      </TasksProvider>
     </SettingsProvider>
   );
 }
