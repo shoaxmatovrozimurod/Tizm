@@ -41,6 +41,14 @@ type TasksContextType = {
     todayTasks: Task[];
     completedTaskIds: string[];
     toggleTask: (taskId: string) => void;
+    deleteTask: (taskId: string) => void;
+    updateTask: (
+        taskId: string,
+        title: string,
+        time: string,
+        repeatDaily: boolean,
+        notificationEnabled: boolean
+    ) => void;
     records: DailyRecord[];
     rewards: Rewards;
     ready: boolean;
@@ -209,6 +217,38 @@ export function TasksProvider({
         });
     }
 
+    function deleteTask(taskId: string) {
+        if (!ready) return;
+
+        setTasks((previous) =>
+            previous.filter((task) => task.id !== taskId)
+        );
+    }
+
+    function updateTask(
+        taskId: string,
+        title: string,
+        time: string,
+        repeatDaily: boolean,
+        notificationEnabled: boolean
+    ) {
+        if (!ready || !title.trim()) return;
+
+        setTasks((previous) =>
+            previous.map((task) =>
+                task.id === taskId
+                    ? {
+                        ...task,
+                        title: title.trim(),
+                        time,
+                        repeatDaily,
+                        notificationEnabled,
+                    }
+                    : task
+            )
+        );
+    }
+
     return (
         <TasksContext.Provider
             value={{
@@ -221,6 +261,8 @@ export function TasksProvider({
                 ready,
                 addTask,
                 toggleTask,
+                deleteTask,
+                updateTask,
             }}
         >
             {children}

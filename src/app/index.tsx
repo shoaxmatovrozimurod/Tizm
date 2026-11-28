@@ -1,4 +1,10 @@
-import {
+
+import { MaterialIcons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSettings } from '@/context/SettingsContext';
+import { useState } from 'react';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { useTasks } from '@/context/TasksContext'; import {
   StyleSheet,
   Text,
   View,
@@ -7,20 +13,36 @@ import {
   TextInput,
   Switch,
   ScrollView,
+  Alert,
 } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSettings } from '@/context/SettingsContext';
-import { useState } from 'react';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { useTasks } from '@/context/TasksContext';
 
 export default function HomeScreen() {
   const { isDark, t, language } = useSettings();
-  const { addTask, ready, todayTasks } = useTasks();
 
+  const {
+    addTask,
+    ready,
+    todayTasks,
+    completedTaskIds,
+    toggleTask,
+    deleteTask,
+    updateTask,
+  } = useTasks();
+  const totalTasks = todayTasks.length;
+
+  const completedCount = todayTasks.filter((task) =>
+    completedTaskIds.includes(task.id)
+  ).length;
+
+  const remainingCount = totalTasks - completedCount;
+
+  const progressPercent =
+    totalTasks > 0
+      ? Math.round((completedCount / totalTasks) * 100)
+      : 0;
   const [modalVisible, setModalVisible] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [taskTime, setTaskTime] = useState(new Date());
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [repeatDaily, setRepeatDaily] = useState(true);
@@ -96,11 +118,23 @@ export default function HomeScreen() {
                   gap: 14,
                 }}
               >
-                <MaterialIcons
-                  name="radio-button-unchecked"
-                  size={28}
-                  color={colors.active}
-                />
+                <TouchableOpacity
+                  onPress={() => toggleTask(task.id)}
+                >
+                  <MaterialIcons
+                    name={
+                      completedTaskIds.includes(task.id)
+                        ? 'check-circle'
+                        : 'radio-button-unchecked'
+                    }
+                    size={28}
+                    color={
+                      completedTaskIds.includes(task.id)
+                        ? '#4CAF50'
+                        : colors.active
+                    }
+                  />
+                </TouchableOpacity>
 
                 <View style={{ flex: 1, gap: 6 }}>
                   <Text
@@ -138,12 +172,84 @@ export default function HomeScreen() {
                     color={colors.active}
                   />
                 )}
+                <TouchableOpacity
+                  onPress={() => {
+                    Alert.alert(
+                      task.title,
+                      '',
+                      [
+                        {
+                          text: t.cancel,
+                          style: 'cancel',
+                        },
+                        {
+                          text: t.edit,
+                          onPress: () => {
+                            setEditingTaskId(task.id);
+                            setTaskTitle(task.title);
+
+                            const [hours, minutes] = task.time
+                              .split(':')
+                              .map(Number);
+
+                            const time = new Date();
+                            time.setHours(hours, minutes, 0, 0);
+
+                            setTaskTime(time);
+                            setRepeatDaily(task.repeatDaily);
+                            setNotificationEnabled(task.notificationEnabled);
+                            setModalVisible(true);
+                          },
+                        },
+                        {
+                          text: t.delete,
+                          style: 'destructive',
+                          onPress: () => {
+                            Alert.alert(
+                              t.delete,
+                              language === 'uz'
+                                ? 'Vazifani butunlay o‘chirmoqchimisiz?'
+                                : language === 'ru'
+                                  ? 'Удалить задачу навсегда?'
+                                  : 'Delete this task permanently?',
+                              [
+                                {
+                                  text: t.cancel,
+                                  style: 'cancel',
+                                },
+                                {
+                                  text: t.delete,
+                                  style: 'destructive',
+                                  onPress: () => deleteTask(task.id),
+                                },
+                              ]
+                            );
+                          },
+                        },
+                      ]
+                    );
+                  }}
+                >
+                  <MaterialIcons
+                    name="more-vert"
+                    size={26}
+                    color={colors.secondary}
+                  />
+                </TouchableOpacity>
               </View>
             ))}
           </View>
 
           <TouchableOpacity
-            onPress={() => setModalVisible(true)}
+            onPress={() => {
+              setEditingTaskId(null);
+              setTaskTitle('');
+              setTaskTime(new Date());
+              setRepeatDaily(true);
+              setNotificationEnabled(true);
+              setShowTimePicker(false);
+              setModalVisible(true);
+            }}
             style={[
               styles.addButton,
               { backgroundColor: colors.active },
@@ -161,8 +267,13 @@ export default function HomeScreen() {
                 { color: isDark ? '#121212' : '#FFFFFF' },
               ]}
             >
-              {t.addTask}
-            </Text>
+              {editingTaskId !== null
+                ? language === 'uz'
+                  ? 'Vazifani tahrirlash'
+                  : language === 'ru'
+                    ? 'Редактировать задачу'
+                    : 'Edit task'
+                : t.addTask}            </Text>
           </TouchableOpacity>
 
         </View>
@@ -377,12 +488,24 @@ export default function HomeScreen() {
                 const hours = String(taskTime.getHours()).padStart(2, '0');
                 const minutes = String(taskTime.getMinutes()).padStart(2, '0');
 
-                addTask(
-                  taskTitle,
-                  `${hours}:${minutes}`,
-                  repeatDaily,
-                  notificationEnabled
-                );
+                if (editingTaskId !== null) {
+                  updateTask(
+                    editingTaskId,
+                    taskTitle,
+                    `${hours}:${minutes}`,
+                    repeatDaily,
+                    notificationEnabled
+                  );
+                } else {
+                  addTask(
+                    taskTitle,
+                    `${hours}:${minutes}`,
+                    repeatDaily,
+                    notificationEnabled
+                  );
+                }
+
+                setEditingTaskId(null);
 
                 setTaskTitle('');
                 setTaskTime(new Date());
