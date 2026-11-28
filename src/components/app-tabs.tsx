@@ -1,4 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { MaterialIcons } from '@expo/vector-icons';
 import { useSettings } from '@/context/SettingsContext';
 
 export default function AppTabs() {
@@ -13,6 +14,7 @@ export default function AppTabs() {
 
   return (
     <NativeTabs
+      labelVisibilityMode="labeled"
       backgroundColor={colors.background}
       indicatorColor={colors.indicator}
       tintColor={colors.active}
@@ -32,9 +34,14 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>
           {t.today}
         </NativeTabs.Trigger.Label>
+
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="home"
+            />
+          }
         />
       </NativeTabs.Trigger>
 
@@ -42,18 +49,45 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>
           {t.schedule}
         </NativeTabs.Trigger.Label>
+
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="calendar-today"
+            />
+          }
+        />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="statistics">
         <NativeTabs.Trigger.Label>
           {t.statistics}
         </NativeTabs.Trigger.Label>
+
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="bar-chart"
+            />
+          }
+        />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Label>
           {t.settings}
         </NativeTabs.Trigger.Label>
+
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="settings"
+            />
+          }
+        />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
