@@ -5,16 +5,26 @@ import {
   TouchableOpacity,
   Modal,
   TextInput,
+  Switch,
+  ScrollView,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSettings } from '@/context/SettingsContext';
 import { useState } from 'react';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { useTasks } from '@/context/TasksContext';
 
 export default function HomeScreen() {
   const { isDark, t, language } = useSettings();
+  const { addTask, ready, todayTasks } = useTasks();
+
   const [modalVisible, setModalVisible] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
+  const [taskTime, setTaskTime] = useState(new Date());
+  const [showTimePicker, setShowTimePicker] = useState(false);
+  const [repeatDaily, setRepeatDaily] = useState(true);
+  const [notificationEnabled, setNotificationEnabled] = useState(true);
 
   const colors = {
     background: isDark ? '#121212' : '#F5F5F5',
@@ -37,59 +47,126 @@ export default function HomeScreen() {
         { backgroundColor: colors.background },
       ]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.logo, { color: colors.active }]}>
-          Hozirkku.
-        </Text>
-
-        <Text
-          style={[
-            styles.subtitle,
-            { color: colors.secondary },
-          ]}
-        >
-          {t.slogan}
-        </Text>
-      </View>
-
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>
-          {t.tasks}
-        </Text>
-
-        <Text
-          style={[
-            styles.description,
-            { color: colors.secondary },
-          ]}
-        >
-          {descriptions[language]}
-        </Text>
-
-        <TouchableOpacity
-          onPress={() => setModalVisible(true)}
-          style={[
-            styles.addButton,
-            { backgroundColor: colors.active },
-          ]}
-        >
-          <MaterialIcons
-            name="add"
-            size={26}
-            color={isDark ? '#121212' : '#FFFFFF'}
-          />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 30 }}
+      ></ScrollView>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 30 }}
+      >
+        <View style={styles.header}>
+          <Text style={[styles.logo, { color: colors.active }]}>
+            Hozirkku.
+          </Text>
 
           <Text
             style={[
-              styles.addButtonText,
-              { color: isDark ? '#121212' : '#FFFFFF' },
+              styles.subtitle,
+              { color: colors.secondary },
             ]}
           >
-            {t.addTask}
+            {t.slogan}
           </Text>
-        </TouchableOpacity>
+        </View>
 
-      </View>
+        <View style={styles.content}>
+          <Text style={[styles.title, { color: colors.text }]}>
+            {t.tasks}
+          </Text>
+
+          <Text
+            style={[
+              styles.description,
+              { color: colors.secondary },
+            ]}
+          >
+            {descriptions[language]}
+          </Text>
+          <View style={{ marginTop: 24, gap: 12 }}>
+            {todayTasks.map((task) => (
+              <View
+                key={task.id}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: isDark ? '#202020' : '#FFFFFF',
+                  borderRadius: 16,
+                  padding: 16,
+                  gap: 14,
+                }}
+              >
+                <MaterialIcons
+                  name="radio-button-unchecked"
+                  size={28}
+                  color={colors.active}
+                />
+
+                <View style={{ flex: 1, gap: 6 }}>
+                  <Text
+                    style={{
+                      fontSize: 18,
+                      fontWeight: '500',
+                      color: colors.text,
+                    }}
+                  >
+                    {task.title}
+                  </Text>
+
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      color: colors.secondary,
+                    }}
+                  >
+                    {task.time}
+                  </Text>
+                </View>
+
+                {task.repeatDaily && (
+                  <MaterialIcons
+                    name="repeat"
+                    size={22}
+                    color={colors.secondary}
+                  />
+                )}
+
+                {task.notificationEnabled && (
+                  <MaterialIcons
+                    name="notifications"
+                    size={22}
+                    color={colors.active}
+                  />
+                )}
+              </View>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            onPress={() => setModalVisible(true)}
+            style={[
+              styles.addButton,
+              { backgroundColor: colors.active },
+            ]}
+          >
+            <MaterialIcons
+              name="add"
+              size={26}
+              color={isDark ? '#121212' : '#FFFFFF'}
+            />
+
+            <Text
+              style={[
+                styles.addButtonText,
+                { color: isDark ? '#121212' : '#FFFFFF' },
+              ]}
+            >
+              {t.addTask}
+            </Text>
+          </TouchableOpacity>
+
+        </View>
+      </ScrollView>
       <Modal
         visible={modalVisible}
         animationType="slide"
@@ -162,6 +239,176 @@ export default function HomeScreen() {
                 marginTop: 24,
               }}
             />
+            <TouchableOpacity
+              onPress={() => setShowTimePicker(true)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                backgroundColor: isDark ? '#202020' : '#FFFFFF',
+                borderRadius: 14,
+                padding: 16,
+                marginTop: 16,
+              }}
+            >
+              <MaterialIcons
+                name="access-time"
+                size={28}
+                color={colors.active}
+              />
+
+              <Text
+                style={{
+                  fontSize: 22,
+                  fontWeight: '600',
+                  color: colors.text,
+                  flex: 1,
+                }}
+              >
+                {String(taskTime.getHours()).padStart(2, '0')}:
+                {String(taskTime.getMinutes()).padStart(2, '0')}
+              </Text>
+
+              <MaterialIcons
+                name="keyboard-arrow-down"
+                size={26}
+                color={colors.secondary}
+              />
+            </TouchableOpacity>
+
+            {showTimePicker && (
+              <DateTimePicker
+                value={taskTime}
+                mode="time"
+                is24Hour={true}
+                display="default"
+                onChange={(event, selectedTime) => {
+                  setShowTimePicker(false);
+
+                  if (event.type === 'set' && selectedTime) {
+                    setTaskTime(selectedTime);
+                  }
+                }}
+              />
+            )}
+
+            <View style={{ marginTop: 24, gap: 18 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <MaterialIcons
+                  name="repeat"
+                  size={26}
+                  color={colors.active}
+                />
+
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 18,
+                    color: colors.text,
+                  }}
+                >
+                  {language === 'uz'
+                    ? 'Har kuni takrorlash'
+                    : language === 'ru'
+                      ? 'Повторять ежедневно'
+                      : 'Repeat daily'}
+                </Text>
+
+                <Switch
+                  value={repeatDaily}
+                  onValueChange={setRepeatDaily}
+                  trackColor={{
+                    false: '#777777',
+                    true: colors.active,
+                  }}
+                  thumbColor="#FFFFFF"
+
+                />
+              </View>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+
+                <MaterialIcons
+                  name="notifications"
+                  size={26}
+                  color={colors.active}
+                />
+
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 18,
+                    color: colors.text,
+                  }}
+                >
+                  {language === 'uz'
+                    ? 'Bildirishnoma'
+                    : language === 'ru'
+                      ? 'Уведомление'
+                      : 'Notification'}
+                </Text>
+
+                <Switch
+                  value={notificationEnabled}
+                  onValueChange={setNotificationEnabled}
+                  trackColor={{
+                    false: '#777777',
+                    true: colors.active,
+                  }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            </View>
+            <TouchableOpacity
+              disabled={!ready || !taskTitle.trim()}
+              onPress={() => {
+                const hours = String(taskTime.getHours()).padStart(2, '0');
+                const minutes = String(taskTime.getMinutes()).padStart(2, '0');
+
+                addTask(
+                  taskTitle,
+                  `${hours}:${minutes}`,
+                  repeatDaily,
+                  notificationEnabled
+                );
+
+                setTaskTitle('');
+                setTaskTime(new Date());
+                setRepeatDaily(true);
+                setNotificationEnabled(true);
+                setModalVisible(false);
+              }}
+              style={{
+                backgroundColor: colors.active,
+                borderRadius: 16,
+                padding: 18,
+                alignItems: 'center',
+                marginTop: 24,
+                opacity: ready && taskTitle.trim() ? 1 : 0.5,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: 'bold',
+                  color: isDark ? '#121212' : '#FFFFFF',
+                }}
+              >
+                {t.save}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>

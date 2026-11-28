@@ -36,9 +36,11 @@ export type Rewards = {
     streakShields: number;
 };
 type TasksContextType = {
+    tasks: Task[];
     today: string;
     todayTasks: Task[];
-    tasks: Task[];
+    completedTaskIds: string[];
+    toggleTask: (taskId: string) => void;
     records: DailyRecord[];
     rewards: Rewards;
     ready: boolean;
@@ -89,6 +91,12 @@ export function TasksProvider({
             );
         })
         .sort((a, b) => a.time.localeCompare(b.time));
+    const todayRecord = records.find(
+        (record) => record.date === today
+    );
+
+    const completedTaskIds =
+        todayRecord?.completedTaskIds ?? [];
 
     useEffect(() => {
         async function loadData() {
@@ -162,16 +170,57 @@ export function TasksProvider({
 
         setTasks((previous) => [...previous, newTask]);
     }
+
+    function toggleTask(taskId: string) {
+        if (!ready) return;
+
+        const taskIds = todayTasks.map((task) => task.id);
+
+        if (!taskIds.includes(taskId)) return;
+
+        setRecords((previous) => {
+            const existing = previous.find(
+                (record) => record.date === today
+            );
+
+            const completed = existing?.completedTaskIds ?? [];
+
+            const updatedCompleted = completed.includes(taskId)
+                ? completed.filter((id) => id !== taskId)
+                : [...completed, taskId];
+
+            const updatedRecord: DailyRecord = {
+                date: today,
+                taskIds: [
+                    ...new Set([
+                        ...(existing?.taskIds ?? []),
+                        ...taskIds,
+                    ]),
+                ],
+                completedTaskIds: updatedCompleted,
+            };
+
+            return [
+                ...previous.filter(
+                    (record) => record.date !== today
+                ),
+                updatedRecord,
+            ];
+        });
+    }
+
     return (
         <TasksContext.Provider
             value={{
                 tasks,
                 today,
                 todayTasks,
+                completedTaskIds,
                 records,
                 rewards,
                 ready,
                 addTask,
+                toggleTask,
             }}
         >
             {children}
