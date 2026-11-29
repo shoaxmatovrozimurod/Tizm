@@ -4,7 +4,7 @@ import {
     ScrollView,
     StyleSheet,
 } from 'react-native';
-
+import WorldBuilding from '../components/WorldBuilding';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSettings } from '../context/SettingsContext';
@@ -175,9 +175,10 @@ export default function WorldScreen() {
                                     gap: 10,
                                 }}
                             >
-                                <Text style={{ fontSize: 38 }}>
-                                    {area.icon}
-                                </Text>
+                                <WorldBuilding
+                                    category={area.id}
+                                    level={level}
+                                />
 
                                 <Text
                                     style={{
