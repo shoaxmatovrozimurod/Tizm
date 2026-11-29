@@ -35,5 +35,19 @@
 "averageProgress": "Средний результат",
 "less": "Меньше",
 "more": "Больше",
-"noActivity": "Нет активности"
+"noActivity": "Нет активности",
+"myWorld": "Мой мир",
+"worldDescription": "Каждое твоё действие развивает твой мир.",
+"worldDevelopment": "Развитие мира",
+"library": "Библиотека",
+"techCenter": "Технологический центр",
+"sportsComplex": "Спортивный комплекс",
+"businessCenter": "Бизнес-центр",
+"artCenter": "Центр искусства",
+"spiritualCenter": "Духовный центр",
+"personalPark": "Личный парк",
+"extraLand": "Дополнительная территория",
+"level": "Уровень",
+"nextLevel": "Следующий уровень",
+"emptyLand": "Пустая территория"
 }

@@ -72,6 +72,7 @@ type TasksContextType = {
     ) => void;
     records: DailyRecord[];
     rewards: Rewards;
+    worldProgress: Record<TaskCategory, number>;
     ready: boolean;
     addTask: (
         title: string,
@@ -301,6 +302,28 @@ export function TasksProvider({
 
         saveData();
     }, [tasks, records, rewards, ready]);
+    const worldProgress: Record<TaskCategory, number> = {
+        education: 0,
+        technology: 0,
+        health: 0,
+        work: 0,
+        creativity: 0,
+        spirituality: 0,
+        personal: 0,
+        other: 0,
+    };
+
+    records.forEach((record) => {
+        const countedTaskIds = new Set<string>();
+
+        (record.completedTasks ?? []).forEach((task) => {
+            if (countedTaskIds.has(task.taskId)) return;
+
+            countedTaskIds.add(task.taskId);
+
+            worldProgress[task.category] += 1;
+        });
+    });
     function addTask(
         title: string,
         time: string,
@@ -428,6 +451,7 @@ export function TasksProvider({
                 completedTaskIds,
                 records,
                 rewards,
+                worldProgress,
                 ready,
                 addTask,
                 toggleTask,

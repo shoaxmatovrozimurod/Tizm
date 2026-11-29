@@ -59,6 +59,20 @@ export default function AppTabs() {
           }
         />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="world">
+        <NativeTabs.Trigger.Label>
+          {t.myWorld}
+        </NativeTabs.Trigger.Label>
+
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="public"
+            />
+          }
+        />
+      </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="statistics">
         <NativeTabs.Trigger.Label>

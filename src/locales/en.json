@@ -35,5 +35,19 @@
 "averageProgress": "Average progress",
 "less": "Less",
 "more": "More",
-"noActivity": "No activity"
+"noActivity": "No activity",
+"myWorld": "My World",
+"worldDescription": "Every action helps your world grow.",
+"worldDevelopment": "World development",
+"library": "Library",
+"techCenter": "Technology center",
+"sportsComplex": "Sports complex",
+"businessCenter": "Business center",
+"artCenter": "Art center",
+"spiritualCenter": "Spiritual center",
+"personalPark": "Personal park",
+"extraLand": "Extra land",
+"level": "Level",
+"nextLevel": "Next level",
+"emptyLand": "Empty land"
 }

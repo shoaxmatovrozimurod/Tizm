@@ -35,5 +35,19 @@
 "averageProgress": "O‘rtacha natija",
 "less": "Kam",
 "more": "Ko‘p",
-"noActivity": "Faollik mavjud emas"
+"noActivity": "Faollik mavjud emas",
+"myWorld": "Mening dunyom",
+"worldDescription": "Har bir harakating dunyongni rivojlantiradi.",
+"worldDevelopment": "Dunyo rivojlanishi",
+"library": "Kutubxona",
+"techCenter": "Texnologiya markazi",
+"sportsComplex": "Sport majmuasi",
+"businessCenter": "Biznes markazi",
+"artCenter": "San’at markazi",
+"spiritualCenter": "Ma’naviyat maskani",
+"personalPark": "Shaxsiy bog‘",
+"extraLand": "Qo‘shimcha hudud",
+"level": "Daraja",
+"nextLevel": "Keyingi daraja",
+"emptyLand": "Bo‘sh hudud"
 }
