@@ -33,6 +33,72 @@ export default function Screen() {
         .map((task) => task.id),
     },
   ];
+  const mosaicYear = Number(today.slice(0, 4));
+
+  const mosaicData = [];
+
+  const mosaicDate = new Date(mosaicYear, 0, 1, 12);
+
+  while (mosaicDate.getFullYear() === mosaicYear) {
+    const year = mosaicDate.getFullYear();
+
+    const month = String(
+      mosaicDate.getMonth() + 1
+    ).padStart(2, '0');
+
+    const day = String(
+      mosaicDate.getDate()
+    ).padStart(2, '0');
+
+    const dateKey = `${year}-${month}-${day}`;
+
+    const record = records.find(
+      (item) => item.date === dateKey
+    );
+
+    const total = record?.taskIds.length ?? 0;
+
+    const completed = record?.taskIds.filter(
+      (id) => record.completedTaskIds.includes(id)
+    ).length ?? 0;
+
+    const percent = total > 0
+      ? Math.round((completed / total) * 100)
+      : 0;
+
+    mosaicData.push({
+      date: dateKey,
+      month: mosaicDate.getMonth(),
+      weekday: mosaicDate.getDay(),
+      total,
+      completed,
+      percent,
+      hasRecord: total > 0,
+      isFuture: dateKey > today,
+    });
+
+    mosaicDate.setDate(mosaicDate.getDate() + 1);
+  }
+  function getMosaicColor(
+    percent: number,
+    hasRecord: boolean,
+    isFuture: boolean
+  ) {
+    if (isFuture) {
+      return isDark ? '#191919' : '#F0F0F0';
+    }
+
+    if (!hasRecord) {
+      return isDark ? '#292929' : '#E5E7EB';
+    }
+
+    if (percent === 0) return '#6B7280';
+    if (percent <= 25) return '#164B32';
+    if (percent <= 50) return '#26864B';
+    if (percent < 100) return '#48BB60';
+
+    return '#FFC107';
+  }
   const historyData = [...records]
     .filter((record) => record.taskIds.length > 0)
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -146,6 +212,76 @@ export default function Screen() {
               ? 'Следите за результатами и развивайтесь каждый день.'
               : 'Track your progress and improve every day.'}
         </Text>
+        <View
+          style={{
+            backgroundColor: colors.card,
+            borderRadius: 20,
+            padding: 16,
+            marginTop: 12,
+            gap: 16,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: 'bold',
+                color: colors.text,
+              }}
+            >
+              {t.lifeMosaic}
+            </Text>
+
+            <Text
+              style={{
+                fontSize: 18,
+                fontWeight: 'bold',
+                color: colors.active,
+              }}
+            >
+              {mosaicYear}
+            </Text>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+          >
+            <Svg width={650} height={100}>
+              {mosaicData.map((item, index) => {
+                const offset =
+                  (mosaicData[0].weekday + 6) % 7;
+
+                const position = index + offset;
+
+                const column = Math.floor(position / 7);
+                const row = position % 7;
+
+                return (
+                  <Rect
+                    key={item.date}
+                    x={column * 12}
+                    y={row * 12 + 8}
+                    width={10}
+                    height={10}
+                    rx={2}
+                    fill={getMosaicColor(
+                      item.percent,
+                      item.hasRecord,
+                      item.isFuture
+                    )}
+                  />
+                );
+              })}
+            </Svg>
+          </ScrollView>
+        </View>
         <View style={{ gap: 12, marginTop: 12 }}>
           {[
             [

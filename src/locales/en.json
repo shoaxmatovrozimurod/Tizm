@@ -28,5 +28,12 @@
 "categoryCreativity": "Creativity",
 "categorySpirituality": "Spirituality",
 "categoryPersonal": "Personal life",
-"categoryOther": "Other"
+"categoryOther": "Other",
+"lifeMosaic": "Life Mosaic",
+"activeDays": "Active days",
+"perfectDays": "Perfect days",
+"averageProgress": "Average progress",
+"less": "Less",
+"more": "More",
+"noActivity": "No activity"
 }

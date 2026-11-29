@@ -28,5 +28,12 @@
 "categoryCreativity": "Ijod",
 "categorySpirituality": "Ma’naviyat",
 "categoryPersonal": "Shaxsiy hayot",
-"categoryOther": "Boshqa"
+"categoryOther": "Boshqa",
+"lifeMosaic": "Hayot mozaikasi",
+"activeDays": "Faol kunlar",
+"perfectDays": "Mukammal kunlar",
+"averageProgress": "O‘rtacha natija",
+"less": "Kam",
+"more": "Ko‘p",
+"noActivity": "Faollik mavjud emas"
 }

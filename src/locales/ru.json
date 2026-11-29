@@ -28,5 +28,12 @@
 "categoryCreativity": "Творчество",
 "categorySpirituality": "Духовность",
 "categoryPersonal": "Личная жизнь",
-"categoryOther": "Другое"
+"categoryOther": "Другое",
+"lifeMosaic": "Мозаика жизни",
+"activeDays": "Активные дни",
+"perfectDays": "Идеальные дни",
+"averageProgress": "Средний результат",
+"less": "Меньше",
+"more": "Больше",
+"noActivity": "Нет активности"
 }
