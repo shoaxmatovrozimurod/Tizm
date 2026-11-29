@@ -322,7 +322,7 @@ export default function Screen() {
                     },
                     {
                       text: t.cancel,
-                      style: 'cancel',
+                      
                     },
                   ]
                 );
