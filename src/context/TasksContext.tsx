@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState } from 'react-native';
 import {
     createContext,
     useContext,
@@ -7,10 +8,21 @@ import {
     type ReactNode,
 } from 'react';
 
+export type TaskCategory =
+    | 'education'
+    | 'technology'
+    | 'health'
+    | 'work'
+    | 'creativity'
+    | 'spirituality'
+    | 'personal'
+    | 'other';
+
 export type Task = {
     id: string;
     title: string;
     time: string;
+    category?: TaskCategory;
     repeatDaily: boolean;
     notificationEnabled: boolean;
     createdAt: string;
@@ -47,7 +59,8 @@ type TasksContextType = {
         title: string,
         time: string,
         repeatDaily: boolean,
-        notificationEnabled: boolean
+        notificationEnabled: boolean,
+        category?: TaskCategory
     ) => void;
     records: DailyRecord[];
     rewards: Rewards;
@@ -56,7 +69,8 @@ type TasksContextType = {
         title: string,
         time: string,
         repeatDaily: boolean,
-        notificationEnabled: boolean
+        notificationEnabled: boolean,
+        category?: TaskCategory
     ) => void;
 };
 
@@ -70,7 +84,24 @@ export function getLocalDate(date = new Date()) {
 
     return `${year}-${month}-${day}`;
 }
+function getDatesBetween(
+    startDate: string,
+    endDate: string
+): string[] {
+    const dates: string[] = [];
 
+    const current = new Date(`${startDate}T12:00:00`);
+
+    current.setDate(current.getDate() + 1);
+
+    while (getLocalDate(current) < endDate) {
+        dates.push(getLocalDate(current));
+
+        current.setDate(current.getDate() + 1);
+    }
+
+    return dates;
+}
 const initialRewards: Rewards = {
     coins: 0,
     xp: 0,
@@ -89,7 +120,29 @@ export function TasksProvider({
     const [records, setRecords] = useState<DailyRecord[]>([]);
     const [rewards, setRewards] = useState<Rewards>(initialRewards);
     const [ready, setReady] = useState(false);
-    const today = getLocalDate();
+    const [today, setToday] = useState(getLocalDate());
+
+    useEffect(() => {
+        function checkDate() {
+            setToday(getLocalDate());
+        }
+
+        const interval = setInterval(checkDate, 1000);
+
+        const subscription = AppState.addEventListener(
+            'change',
+            (state) => {
+                if (state === 'active') {
+                    checkDate();
+                }
+            }
+        );
+
+        return () => {
+            clearInterval(interval);
+            subscription.remove();
+        };
+    }, []);
 
     const todayTasks = tasks
         .filter((task) => {
@@ -105,6 +158,86 @@ export function TasksProvider({
 
     const completedTaskIds =
         todayRecord?.completedTaskIds ?? [];
+    useEffect(() => {
+        if (!ready) return;
+
+        const taskIds = todayTasks.map((task) => task.id);
+
+        setRecords((previous) => {
+            const existing = previous.find(
+                (record) => record.date === today
+            );
+
+            const updatedTaskIds = taskIds;
+            const updatedCompletedIds =
+                (existing?.completedTaskIds ?? []).filter(
+                    (id) => updatedTaskIds.includes(id)
+                );
+
+            if (
+                existing &&
+                existing.taskIds.length === updatedTaskIds.length &&
+                existing.taskIds.every(
+                    (id) => updatedTaskIds.includes(id)
+                ) &&
+                existing.completedTaskIds.length === updatedCompletedIds.length
+            ) {
+                return previous;
+            }
+
+            const updatedRecord: DailyRecord = {
+                date: today,
+                taskIds: updatedTaskIds,
+                completedTaskIds: updatedCompletedIds,
+            };
+
+            return [
+                ...previous.filter(
+                    (record) => record.date !== today
+                ),
+                updatedRecord,
+            ];
+        });
+    }, [tasks, today, ready]);
+    useEffect(() => {
+        if (!ready) return;
+
+        setRecords((previous) => {
+            const pastRecords = previous
+                .filter((record) => record.date < today)
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            if (pastRecords.length === 0) return previous;
+
+            const lastDate = pastRecords[0].date;
+
+            const missingDates = getDatesBetween(
+                lastDate,
+                today
+            );
+
+            if (missingDates.length === 0) return previous;
+
+            const newRecords: DailyRecord[] = missingDates
+                .filter((date) =>
+                    !previous.some((record) => record.date === date)
+                )
+                .map((date) => ({
+                    date,
+                    taskIds: tasks
+                        .filter((task) =>
+                            task.repeatDaily &&
+                            getLocalDate(new Date(task.createdAt)) <= date
+                        )
+                        .map((task) => task.id),
+                    completedTaskIds: [],
+                }));
+
+            if (newRecords.length === 0) return previous;
+
+            return [...previous, ...newRecords];
+        });
+    }, [ready, today, tasks]);
 
     useEffect(() => {
         async function loadData() {
@@ -163,7 +296,8 @@ export function TasksProvider({
         title: string,
         time: string,
         repeatDaily: boolean,
-        notificationEnabled: boolean
+        notificationEnabled: boolean,
+        category: TaskCategory = 'other'
     ) {
         if (!ready || !title.trim()) return;
 
@@ -171,6 +305,7 @@ export function TasksProvider({
             id: Date.now().toString() + Math.random().toString(36).slice(2),
             title: title.trim(),
             time,
+            category,
             repeatDaily,
             notificationEnabled,
             createdAt: new Date().toISOString(),
@@ -191,7 +326,8 @@ export function TasksProvider({
                 (record) => record.date === today
             );
 
-            const completed = existing?.completedTaskIds ?? [];
+            const completed = (existing?.completedTaskIds ?? [])
+                .filter((id) => taskIds.includes(id));
 
             const updatedCompleted = completed.includes(taskId)
                 ? completed.filter((id) => id !== taskId)
@@ -199,12 +335,7 @@ export function TasksProvider({
 
             const updatedRecord: DailyRecord = {
                 date: today,
-                taskIds: [
-                    ...new Set([
-                        ...(existing?.taskIds ?? []),
-                        ...taskIds,
-                    ]),
-                ],
+                taskIds: taskIds,
                 completedTaskIds: updatedCompleted,
             };
 
@@ -230,7 +361,8 @@ export function TasksProvider({
         title: string,
         time: string,
         repeatDaily: boolean,
-        notificationEnabled: boolean
+        notificationEnabled: boolean,
+        category?: TaskCategory
     ) {
         if (!ready || !title.trim()) return;
 
@@ -241,6 +373,7 @@ export function TasksProvider({
                         ...task,
                         title: title.trim(),
                         time,
+                        category: category ?? task.category ?? 'other',
                         repeatDaily,
                         notificationEnabled,
                     }

@@ -19,5 +19,14 @@
   "save": "Saqlash",
   "cancel": "Bekor qilish",
   "edit": "Tahrirlash",
-  "delete": "O‘chirish"
+  "delete": "O‘chirish",
+  "category": "Kategoriya",
+"categoryEducation": "Ta’lim",
+"categoryTechnology": "Texnologiya",
+"categoryHealth": "Salomatlik",
+"categoryWork": "Ish",
+"categoryCreativity": "Ijod",
+"categorySpirituality": "Ma’naviyat",
+"categoryPersonal": "Shaxsiy hayot",
+"categoryOther": "Boshqa"
 }

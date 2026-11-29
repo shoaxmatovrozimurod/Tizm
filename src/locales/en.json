@@ -19,5 +19,14 @@
   "save": "Save",
   "cancel": "Cancel",
   "edit": "Edit",
-  "delete": "Delete"
+  "delete": "Delete",
+  "category": "Category",
+"categoryEducation": "Education",
+"categoryTechnology": "Technology",
+"categoryHealth": "Health",
+"categoryWork": "Work",
+"categoryCreativity": "Creativity",
+"categorySpirituality": "Spirituality",
+"categoryPersonal": "Personal life",
+"categoryOther": "Other"
 }

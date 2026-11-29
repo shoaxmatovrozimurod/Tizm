@@ -19,5 +19,14 @@
   "save": "Сохранить",
   "cancel": "Отмена",
   "edit": "Редактировать",
-  "delete": "Удалить"
+  "delete": "Удалить",
+  "category": "Категория",
+"categoryEducation": "Образование",
+"categoryTechnology": "Технологии",
+"categoryHealth": "Здоровье",
+"categoryWork": "Работа",
+"categoryCreativity": "Творчество",
+"categorySpirituality": "Духовность",
+"categoryPersonal": "Личная жизнь",
+"categoryOther": "Другое"
 }

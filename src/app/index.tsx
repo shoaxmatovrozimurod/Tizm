@@ -1,10 +1,15 @@
 
 import { MaterialIcons } from '@expo/vector-icons';
+import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSettings } from '@/context/SettingsContext';
 import { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useTasks } from '@/context/TasksContext'; import {
+import {
+  useTasks,
+  type TaskCategory,
+} from '../context/TasksContext';
+import {
   StyleSheet,
   Text,
   View,
@@ -15,6 +20,49 @@ import { useTasks } from '@/context/TasksContext'; import {
   ScrollView,
   Alert,
 } from 'react-native';
+
+const TASK_CATEGORIES = [
+  {
+    id: 'education',
+    icon: '📚',
+    label: 'categoryEducation',
+  },
+  {
+    id: 'technology',
+    icon: '💻',
+    label: 'categoryTechnology',
+  },
+  {
+    id: 'health',
+    icon: '🏃',
+    label: 'categoryHealth',
+  },
+  {
+    id: 'work',
+    icon: '💼',
+    label: 'categoryWork',
+  },
+  {
+    id: 'creativity',
+    icon: '🎨',
+    label: 'categoryCreativity',
+  },
+  {
+    id: 'spirituality',
+    icon: '🕌',
+    label: 'categorySpirituality',
+  },
+  {
+    id: 'personal',
+    icon: '🌿',
+    label: 'categoryPersonal',
+  },
+  {
+    id: 'other',
+    icon: '📦',
+    label: 'categoryOther',
+  },
+] as const;
 
 export default function HomeScreen() {
   const { isDark, t, language } = useSettings();
@@ -42,6 +90,8 @@ export default function HomeScreen() {
       : 0;
   const [modalVisible, setModalVisible] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
+  const [taskCategory, setTaskCategory] =
+    useState<TaskCategory>('other');
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [taskTime, setTaskTime] = useState(new Date());
   const [showTimePicker, setShowTimePicker] = useState(false);
@@ -105,6 +155,184 @@ export default function HomeScreen() {
           >
             {descriptions[language]}
           </Text>
+
+          <View
+            style={{
+              marginTop: 24,
+              backgroundColor: isDark ? '#202020' : '#FFFFFF',
+              borderRadius: 20,
+              padding: 18,
+              gap: 18,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: 'bold',
+                color: colors.text,
+              }}
+            >
+              {language === 'uz'
+                ? 'Bugungi natija'
+                : language === 'ru'
+                  ? 'Результат дня'
+                  : "Today's progress"}
+            </Text>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 20,
+              }}
+            >
+              <View
+                style={{
+                  width: 120,
+                  height: 120,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Svg
+                  width={120}
+                  height={120}
+                  style={{ position: 'absolute' }}
+                >
+                  <Circle
+                    cx={60}
+                    cy={60}
+                    r={49}
+                    stroke={isDark ? '#383838' : '#E5E5E5'}
+                    strokeWidth={9}
+                    fill="none"
+                  />
+
+                  {progressPercent > 0 && (
+                    <Circle
+                      cx={60}
+                      cy={60}
+                      r={49}
+                      stroke={progressPercent === 100
+                        ? '#4CAF50'
+                        : colors.active}
+                      strokeWidth={9}
+                      fill="none"
+                      strokeDasharray={`${2 * Math.PI * 49} ${2 * Math.PI * 49}`}
+                      strokeDashoffset={
+                        2 * Math.PI * 49 *
+                        (1 - progressPercent / 100)
+                      }
+                      strokeLinecap="round"
+                      rotation={-90}
+                      origin="60, 60"
+                    />
+                  )}
+                </Svg>
+
+                <Text
+                  style={{
+                    fontSize: 28,
+                    fontWeight: 'bold',
+                    color: colors.text,
+                  }}
+                >
+                  {progressPercent}%
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: colors.secondary,
+                  }}
+                >
+                  {t.completed}
+                </Text>
+              </View>
+
+              <View style={{ flex: 1, gap: 14 }}>
+                {[
+                  {
+                    icon: 'format-list-bulleted' as const,
+                    label: language === 'uz'
+                      ? 'Jami'
+                      : language === 'ru'
+                        ? 'Всего'
+                        : 'Total',
+                    value: totalTasks,
+                    color: colors.active,
+                  },
+                  {
+                    icon: 'check-circle' as const,
+                    label: t.completed,
+                    value: completedCount,
+                    color: '#4CAF50',
+                  },
+                  {
+                    icon: 'schedule' as const,
+                    label: t.remaining,
+                    value: remainingCount,
+                    color: colors.secondary,
+                  },
+                ].map((item) => (
+                  <View
+                    key={item.icon}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 8,
+                    }}
+                  >
+                    <MaterialIcons
+                      name={item.icon}
+                      size={22}
+                      color={item.color}
+                    />
+
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontSize: 16,
+                        color: colors.text,
+                      }}
+                    >
+                      {item.label}
+                    </Text>
+
+                    <Text
+                      style={{
+                        fontSize: 22,
+                        fontWeight: 'bold',
+                        color: item.color,
+                      }}
+                    >
+                      {item.value}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            <View
+              style={{
+                height: 6,
+                borderRadius: 10,
+                backgroundColor: isDark ? '#383838' : '#E5E5E5',
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  height: '100%',
+                  width: `${progressPercent}%`,
+                  borderRadius: 10,
+                  backgroundColor: progressPercent === 100
+                    ? '#4CAF50'
+                    : colors.active,
+                }}
+              />
+            </View>
+          </View>
           <View style={{ marginTop: 24, gap: 12 }}>
             {todayTasks.map((task) => (
               <View
@@ -147,14 +375,58 @@ export default function HomeScreen() {
                     {task.title}
                   </Text>
 
-                  <Text
+                  <View
                     style={{
-                      fontSize: 16,
-                      color: colors.secondary,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 8,
                     }}
                   >
-                    {task.time}
-                  </Text>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: colors.secondary,
+                      }}
+                    >
+                      {task.time}
+                    </Text>
+
+                    {TASK_CATEGORIES
+                      .filter((item) =>
+                        item.id === (task.category ?? 'other')
+                      )
+                      .map((item) => (
+                        <View
+                          key={item.id}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            backgroundColor: isDark
+                              ? '#303030'
+                              : '#EEEEEE',
+                            paddingHorizontal: 8,
+                            paddingVertical: 4,
+                            borderRadius: 8,
+                            gap: 4,
+                          }}
+                        >
+                          <Text style={{ fontSize: 14 }}>
+                            {item.icon}
+                          </Text>
+
+                          <Text
+                            style={{
+                              fontSize: 13,
+                              color: colors.secondary,
+                              fontWeight: '500',
+                            }}
+                          >
+                            {t[item.label]}
+                          </Text>
+                        </View>
+                      ))}
+                  </View>
                 </View>
 
                 {task.repeatDaily && (
@@ -187,6 +459,7 @@ export default function HomeScreen() {
                           onPress: () => {
                             setEditingTaskId(task.id);
                             setTaskTitle(task.title);
+                            setTaskCategory(task.category ?? 'other');
 
                             const [hours, minutes] = task.time
                               .split(':')
@@ -244,6 +517,7 @@ export default function HomeScreen() {
             onPress={() => {
               setEditingTaskId(null);
               setTaskTitle('');
+              setTaskCategory('other');
               setTaskTime(new Date());
               setRepeatDaily(true);
               setNotificationEnabled(true);
@@ -297,8 +571,8 @@ export default function HomeScreen() {
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
               padding: 24,
-              paddingBottom: 40,
-              minHeight: 350,
+              paddingBottom: 24,
+              maxHeight: '95%',
             }}
           >
             <View
@@ -328,210 +602,281 @@ export default function HomeScreen() {
                 />
               </TouchableOpacity>
             </View>
-            <TextInput
-              value={taskTitle}
-              onChangeText={setTaskTitle}
-              placeholder={
-                language === 'uz'
-                  ? 'Vazifa nomini kiriting'
-                  : language === 'ru'
-                    ? 'Введите название задачи'
-                    : 'Enter task name'
-              }
-              placeholderTextColor={colors.secondary}
-              style={{
-                color: colors.text,
-                backgroundColor: isDark ? '#202020' : '#FFFFFF',
-                borderWidth: 1,
-                borderColor: isDark ? '#333333' : '#DDDDDD',
-                borderRadius: 14,
-                padding: 16,
-                fontSize: 18,
-                marginTop: 24,
-              }}
-            />
-            <TouchableOpacity
-              onPress={() => setShowTimePicker(true)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 12,
-                backgroundColor: isDark ? '#202020' : '#FFFFFF',
-                borderRadius: 14,
-                padding: 16,
-                marginTop: 16,
-              }}
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              style={{ flexShrink: 1 }}
             >
-              <MaterialIcons
-                name="access-time"
-                size={28}
-                color={colors.active}
-              />
-
-              <Text
-                style={{
-                  fontSize: 22,
-                  fontWeight: '600',
-                  color: colors.text,
-                  flex: 1,
-                }}
-              >
-                {String(taskTime.getHours()).padStart(2, '0')}:
-                {String(taskTime.getMinutes()).padStart(2, '0')}
-              </Text>
-
-              <MaterialIcons
-                name="keyboard-arrow-down"
-                size={26}
-                color={colors.secondary}
-              />
-            </TouchableOpacity>
-
-            {showTimePicker && (
-              <DateTimePicker
-                value={taskTime}
-                mode="time"
-                is24Hour={true}
-                display="default"
-                onChange={(event, selectedTime) => {
-                  setShowTimePicker(false);
-
-                  if (event.type === 'set' && selectedTime) {
-                    setTaskTime(selectedTime);
-                  }
-                }}
-              />
-            )}
-
-            <View style={{ marginTop: 24, gap: 18 }}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-                <MaterialIcons
-                  name="repeat"
-                  size={26}
-                  color={colors.active}
-                />
-
-                <Text
-                  style={{
-                    flex: 1,
-                    fontSize: 18,
-                    color: colors.text,
-                  }}
-                >
-                  {language === 'uz'
-                    ? 'Har kuni takrorlash'
+              <TextInput
+                value={taskTitle}
+                onChangeText={setTaskTitle}
+                placeholder={
+                  language === 'uz'
+                    ? 'Vazifa nomini kiriting'
                     : language === 'ru'
-                      ? 'Повторять ежедневно'
-                      : 'Repeat daily'}
-                </Text>
-
-                <Switch
-                  value={repeatDaily}
-                  onValueChange={setRepeatDaily}
-                  trackColor={{
-                    false: '#777777',
-                    true: colors.active,
-                  }}
-                  thumbColor="#FFFFFF"
-
-                />
-              </View>
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-
-                <MaterialIcons
-                  name="notifications"
-                  size={26}
-                  color={colors.active}
-                />
-
-                <Text
-                  style={{
-                    flex: 1,
-                    fontSize: 18,
-                    color: colors.text,
-                  }}
-                >
-                  {language === 'uz'
-                    ? 'Bildirishnoma'
-                    : language === 'ru'
-                      ? 'Уведомление'
-                      : 'Notification'}
-                </Text>
-
-                <Switch
-                  value={notificationEnabled}
-                  onValueChange={setNotificationEnabled}
-                  trackColor={{
-                    false: '#777777',
-                    true: colors.active,
-                  }}
-                  thumbColor="#FFFFFF"
-                />
-              </View>
-            </View>
-            <TouchableOpacity
-              disabled={!ready || !taskTitle.trim()}
-              onPress={() => {
-                const hours = String(taskTime.getHours()).padStart(2, '0');
-                const minutes = String(taskTime.getMinutes()).padStart(2, '0');
-
-                if (editingTaskId !== null) {
-                  updateTask(
-                    editingTaskId,
-                    taskTitle,
-                    `${hours}:${minutes}`,
-                    repeatDaily,
-                    notificationEnabled
-                  );
-                } else {
-                  addTask(
-                    taskTitle,
-                    `${hours}:${minutes}`,
-                    repeatDaily,
-                    notificationEnabled
-                  );
+                      ? 'Введите название задачи'
+                      : 'Enter task name'
                 }
-
-                setEditingTaskId(null);
-
-                setTaskTitle('');
-                setTaskTime(new Date());
-                setRepeatDaily(true);
-                setNotificationEnabled(true);
-                setModalVisible(false);
-              }}
-              style={{
-                backgroundColor: colors.active,
-                borderRadius: 16,
-                padding: 18,
-                alignItems: 'center',
-                marginTop: 24,
-                opacity: ready && taskTitle.trim() ? 1 : 0.5,
-              }}
-            >
+                placeholderTextColor={colors.secondary}
+                style={{
+                  color: colors.text,
+                  backgroundColor: isDark ? '#202020' : '#FFFFFF',
+                  borderWidth: 1,
+                  borderColor: isDark ? '#333333' : '#DDDDDD',
+                  borderRadius: 14,
+                  padding: 16,
+                  fontSize: 18,
+                  marginTop: 24,
+                }}
+              />
               <Text
                 style={{
                   fontSize: 18,
-                  fontWeight: 'bold',
-                  color: isDark ? '#121212' : '#FFFFFF',
+                  fontWeight: '600',
+                  color: colors.text,
+                  marginTop: 12,
+                  marginBottom: 10,
                 }}
               >
-                {t.save}
+                {t.category}
               </Text>
-            </TouchableOpacity>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
+              >
+                {TASK_CATEGORIES.map((item) => {
+                  const selected = taskCategory === item.id;
+
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      onPress={() => setTaskCategory(item.id)}
+                      style={{
+                        width: '48%',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        backgroundColor: selected
+                          ? colors.active
+                          : isDark
+                            ? '#303030'
+                            : '#EEEEEE',
+                        borderRadius: 12,
+                        padding: 12,
+                        gap: 8,
+                        minHeight: 52,
+                      }}
+                    >
+                      <Text style={{ fontSize: 22 }}>
+                        {item.icon}
+                      </Text>
+
+                      <Text
+                        style={{
+                          flex: 1,
+                          fontSize: 15,
+                          fontWeight: '600',
+                          color: selected
+                            ? '#121212'
+                            : colors.text,
+                        }}
+                      >
+                        {t[item.label]}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowTimePicker(true)}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  backgroundColor: isDark ? '#202020' : '#FFFFFF',
+                  borderRadius: 14,
+                  padding: 16,
+                  marginTop: 16,
+                }}
+              >
+                <MaterialIcons
+                  name="access-time"
+                  size={28}
+                  color={colors.active}
+                />
+
+                <Text
+                  style={{
+                    fontSize: 22,
+                    fontWeight: '600',
+                    color: colors.text,
+                    flex: 1,
+                  }}
+                >
+                  {String(taskTime.getHours()).padStart(2, '0')}:
+                  {String(taskTime.getMinutes()).padStart(2, '0')}
+                </Text>
+
+                <MaterialIcons
+                  name="keyboard-arrow-down"
+                  size={26}
+                  color={colors.secondary}
+                />
+              </TouchableOpacity>
+
+              {showTimePicker && (
+                <DateTimePicker
+                  value={taskTime}
+                  mode="time"
+                  is24Hour={true}
+                  display="default"
+                  onChange={(event, selectedTime) => {
+                    setShowTimePicker(false);
+
+                    if (event.type === 'set' && selectedTime) {
+                      setTaskTime(selectedTime);
+                    }
+                  }}
+                />
+              )}
+
+              <View style={{ marginTop: 24, gap: 18 }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                  }}
+                >
+                  <MaterialIcons
+                    name="repeat"
+                    size={26}
+                    color={colors.active}
+                  />
+
+                  <Text
+                    style={{
+                      flex: 1,
+                      fontSize: 18,
+                      color: colors.text,
+                    }}
+                  >
+                    {language === 'uz'
+                      ? 'Har kuni takrorlash'
+                      : language === 'ru'
+                        ? 'Повторять ежедневно'
+                        : 'Repeat daily'}
+                  </Text>
+
+                  <Switch
+                    value={repeatDaily}
+                    onValueChange={setRepeatDaily}
+                    trackColor={{
+                      false: '#777777',
+                      true: colors.active,
+                    }}
+                    thumbColor="#FFFFFF"
+
+                  />
+                </View>
+
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                  }}
+                >
+
+                  <MaterialIcons
+                    name="notifications"
+                    size={26}
+                    color={colors.active}
+                  />
+
+                  <Text
+                    style={{
+                      flex: 1,
+                      fontSize: 18,
+                      color: colors.text,
+                    }}
+                  >
+                    {language === 'uz'
+                      ? 'Bildirishnoma'
+                      : language === 'ru'
+                        ? 'Уведомление'
+                        : 'Notification'}
+                  </Text>
+
+                  <Switch
+                    value={notificationEnabled}
+                    onValueChange={setNotificationEnabled}
+                    trackColor={{
+                      false: '#777777',
+                      true: colors.active,
+                    }}
+                    thumbColor="#FFFFFF"
+                  />
+                </View>
+              </View>
+              <TouchableOpacity
+                disabled={!ready || !taskTitle.trim()}
+                onPress={() => {
+                  const hours = String(taskTime.getHours()).padStart(2, '0');
+                  const minutes = String(taskTime.getMinutes()).padStart(2, '0');
+
+                  if (editingTaskId !== null) {
+                    updateTask(
+                      editingTaskId,
+                      taskTitle,
+                      `${hours}:${minutes}`,
+                      repeatDaily,
+                      notificationEnabled,
+                      taskCategory
+                    );
+                  } else {
+                    addTask(
+                      taskTitle,
+                      `${hours}:${minutes}`,
+                      repeatDaily,
+                      notificationEnabled,
+                      taskCategory
+                    );
+                  }
+
+                  setEditingTaskId(null);
+
+                  setTaskTitle('');
+                  setTaskTime(new Date());
+                  setRepeatDaily(true);
+                  setNotificationEnabled(true);
+                  setModalVisible(false);
+                }}
+                style={{
+                  backgroundColor: colors.active,
+                  borderRadius: 16,
+                  padding: 18,
+                  alignItems: 'center',
+                  marginTop: 24,
+                  opacity: ready && taskTitle.trim() ? 1 : 0.5,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 18,
+                    fontWeight: 'bold',
+                    color: isDark ? '#121212' : '#FFFFFF',
+                  }}
+                >
+                  {t.save}
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
           </View>
         </View>
       </Modal>
