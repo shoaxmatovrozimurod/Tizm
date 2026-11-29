@@ -1,9 +1,4 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, {
   Rect,
@@ -88,6 +83,26 @@ export default function Screen() {
 
     mosaicDate.setDate(mosaicDate.getDate() + 1);
   }
+  const mosaicRecordedDays = mosaicData.filter(
+    (item) => item.hasRecord && !item.isFuture
+  );
+
+  const mosaicActiveDays = mosaicRecordedDays.filter(
+    (item) => item.completed > 0
+  ).length;
+
+  const mosaicPerfectDays = mosaicRecordedDays.filter(
+    (item) => item.completed === item.total
+  ).length;
+
+  const mosaicAverage = mosaicRecordedDays.length > 0
+    ? Math.round(
+      mosaicRecordedDays.reduce(
+        (sum, item) => sum + item.percent,
+        0
+      ) / mosaicRecordedDays.length
+    )
+    : 0;
   function getMosaicColor(
     percent: number,
     hasRecord: boolean,
@@ -227,7 +242,7 @@ export default function Screen() {
             borderRadius: 20,
             padding: 16,
             marginTop: 12,
-            gap: 16,
+            gap: 8,
           }}
         >
           <View
@@ -262,7 +277,41 @@ export default function Screen() {
             horizontal
             showsHorizontalScrollIndicator={false}
           >
-            <Svg width={650} height={100}>
+            <Svg width={972} height={150}>
+              {mosaicData.map((item, index) => {
+                if (item.date.slice(-2) !== '01') {
+                  return null;
+                }
+
+                const offset =
+                  (mosaicData[0].weekday + 6) % 7;
+
+                const column = Math.floor(
+                  (index + offset) / 7
+                );
+
+                const monthNames =
+                  language === 'uz'
+                    ? ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun',
+                      'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek']
+                    : language === 'ru'
+                      ? ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн',
+                        'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек']
+                      : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                return (
+                  <SvgText
+                    key={`month-${item.date}`}
+                    x={column * 18}
+                    y={12}
+                    fontSize={11}
+                    fill={colors.secondary}
+                  >
+                    {monthNames[item.month]}
+                  </SvgText>
+                );
+              })}
               {mosaicData.map((item, index) => {
                 const offset =
                   (mosaicData[0].weekday + 6) % 7;
@@ -275,11 +324,21 @@ export default function Screen() {
                 return (
                   <Rect
                     key={item.date}
-                    x={column * 12}
-                    y={row * 12 + 8}
-                    width={10}
-                    height={10}
-                    rx={2}
+                    onPress={() => {
+                      if (item.isFuture) return;
+
+                      Alert.alert(
+                        item.date.split('-').reverse().join('.'),
+                        item.hasRecord
+                          ? `${t.completed}: ${item.completed}/${item.total}\n${t.averageProgress}: ${item.percent}%`
+                          : t.noActivity
+                      );
+                    }}
+                    x={column * 18}
+                    y={row * 18 + 24}
+                    width={15}
+                    height={15}
+                    rx={3}
                     fill={getMosaicColor(
                       item.percent,
                       item.hasRecord,
@@ -304,15 +363,15 @@ export default function Screen() {
                 key={percent}
                 style={{
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 2,
                   flex: 1,
                 }}
               >
                 <View
                   style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: 5,
+                    width: 12,
+                    height: 12,
+                    borderRadius: 3,
                     backgroundColor: getMosaicColor(
                       percent,
                       true,
@@ -336,6 +395,68 @@ export default function Screen() {
                         : percent === 75
                           ? '51–99%'
                           : '100%'}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View
+            style={{
+              height: 1,
+              backgroundColor: isDark
+                ? '#383838'
+                : '#E5E5E5',
+              marginVertical: 6,
+            }}
+          />
+
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              gap: 8,
+            }}
+          >
+            {[
+              {
+                label: t.activeDays,
+                value: mosaicActiveDays,
+              },
+              {
+                label: t.perfectDays,
+                value: mosaicPerfectDays,
+              },
+              {
+                label: t.averageProgress,
+                value: `${mosaicAverage}%`,
+              },
+            ].map((item) => (
+              <View
+                key={item.label}
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  gap: 5,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 26,
+                    fontWeight: 'bold',
+                    color: colors.active,
+                  }}
+                >
+                  {item.value}
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: colors.secondary,
+                    textAlign: 'center',
+                  }}
+                >
+                  {item.label}
                 </Text>
               </View>
             ))}
