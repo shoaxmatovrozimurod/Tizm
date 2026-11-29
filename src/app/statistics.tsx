@@ -35,7 +35,16 @@ export default function Screen() {
   ];
   const mosaicYear = Number(today.slice(0, 4));
 
-  const mosaicData = [];
+  const mosaicData: {
+    date: string;
+    month: number;
+    weekday: number;
+    total: number;
+    completed: number;
+    percent: number;
+    hasRecord: boolean;
+    isFuture: boolean;
+  }[] = [];
 
   const mosaicDate = new Date(mosaicYear, 0, 1, 12);
 
@@ -281,6 +290,56 @@ export default function Screen() {
               })}
             </Svg>
           </ScrollView>
+
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 4,
+            }}
+          >
+            {[0, 25, 50, 75, 100].map((percent) => (
+              <View
+                key={percent}
+                style={{
+                  alignItems: 'center',
+                  gap: 6,
+                  flex: 1,
+                }}
+              >
+                <View
+                  style={{
+                    width: 22,
+                    height: 22,
+                    borderRadius: 5,
+                    backgroundColor: getMosaicColor(
+                      percent,
+                      true,
+                      false
+                    ),
+                  }}
+                />
+
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: colors.secondary,
+                  }}
+                >
+                  {percent === 0
+                    ? '0%'
+                    : percent === 25
+                      ? '1–25%'
+                      : percent === 50
+                        ? '26–50%'
+                        : percent === 75
+                          ? '51–99%'
+                          : '100%'}
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
         <View style={{ gap: 12, marginTop: 12 }}>
           {[
