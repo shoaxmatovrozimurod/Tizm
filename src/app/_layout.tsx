@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
+import { ScheduleProvider } from '../context/ScheduleContext';
 
 import {
   SettingsProvider,
@@ -27,9 +28,11 @@ function AppLayout() {
 export default function RootLayout() {
   return (
     <SettingsProvider>
-      <TasksProvider>
-        <AppLayout />
-      </TasksProvider>
+      <ScheduleProvider>
+        <TasksProvider>
+          <AppLayout />
+        </TasksProvider>
+      </ScheduleProvider>
     </SettingsProvider>
   );
 }

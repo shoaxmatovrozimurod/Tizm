@@ -1,0 +1,147 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useState,
+    type ReactNode,
+} from 'react';
+import type { TaskCategory } from './TasksContext';
+
+export type WeekType = 'all' | 'odd' | 'even';
+
+export type ScheduleItem = {
+    id: string;
+    title: string;
+    day: number;
+    startTime: string;
+    endTime: string;
+    weekType: WeekType;
+    category: TaskCategory;
+    notificationEnabled: boolean;
+};
+type ScheduleContextType = {
+    scheduleItems: ScheduleItem[];
+    ready: boolean;
+
+    addScheduleItem: (
+        item: Omit<ScheduleItem, 'id'>
+    ) => void;
+
+    updateScheduleItem: (
+        id: string,
+        item: Omit<ScheduleItem, 'id'>
+    ) => void;
+
+    deleteScheduleItem: (id: string) => void;
+};
+const ScheduleContext =
+    createContext<ScheduleContextType | null>(null);
+
+export function ScheduleProvider({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    const [scheduleItems, setScheduleItems] =
+        useState<ScheduleItem[]>([]);
+
+    const [ready, setReady] = useState(false);
+
+    useEffect(() => {
+        async function loadSchedule() {
+            try {
+                const saved = await AsyncStorage.getItem(
+                    'hozirkku-schedule'
+                );
+
+                if (saved) {
+                    setScheduleItems(JSON.parse(saved));
+                }
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setReady(true);
+            }
+        }
+
+        loadSchedule();
+    }, []);
+
+    useEffect(() => {
+        if (!ready) return;
+
+        AsyncStorage.setItem(
+            'hozirkku-schedule',
+            JSON.stringify(scheduleItems)
+        ).catch(console.error);
+    }, [scheduleItems, ready]);
+    function addScheduleItem(
+        item: Omit<ScheduleItem, 'id'>
+    ) {
+        if (!ready || !item.title.trim()) return;
+
+        const newItem: ScheduleItem = {
+            ...item,
+            title: item.title.trim(),
+            id: Date.now().toString() +
+                Math.random().toString(36).slice(2),
+        };
+
+        setScheduleItems((previous) => [
+            ...previous,
+            newItem,
+        ]);
+    }
+    function updateScheduleItem(
+        id: string,
+        item: Omit<ScheduleItem, 'id'>
+    ) {
+        if (!ready || !item.title.trim()) return;
+
+        setScheduleItems((previous) =>
+            previous.map((existing) =>
+                existing.id === id
+                    ? {
+                        ...item,
+                        id,
+                        title: item.title.trim(),
+                    }
+                    : existing
+            )
+        );
+    }
+
+    function deleteScheduleItem(id: string) {
+        if (!ready) return;
+
+        setScheduleItems((previous) =>
+            previous.filter((item) => item.id !== id)
+        );
+    }
+
+    return (
+        <ScheduleContext.Provider
+            value={{
+                scheduleItems,
+                ready,
+                addScheduleItem,
+                updateScheduleItem,
+                deleteScheduleItem,
+            }}
+        >
+            {children}
+        </ScheduleContext.Provider>
+    );
+}
+
+export function useSchedule() {
+    const context = useContext(ScheduleContext);
+
+    if (!context) {
+        throw new Error('ScheduleProvider topilmadi');
+    }
+
+    return context;
+}
