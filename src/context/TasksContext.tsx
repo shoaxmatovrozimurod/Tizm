@@ -28,10 +28,18 @@ export type Task = {
     createdAt: string;
 };
 
+export type CompletedTaskSnapshot = {
+    taskId: string;
+    title: string;
+    category: TaskCategory;
+    completedAt: string;
+};
+
 export type DailyRecord = {
     date: string;
     taskIds: string[];
     completedTaskIds: string[];
+    completedTasks?: CompletedTaskSnapshot[];
 };
 export type Achievement = {
     id: string;
@@ -189,6 +197,7 @@ export function TasksProvider({
                 date: today,
                 taskIds: updatedTaskIds,
                 completedTaskIds: updatedCompletedIds,
+                completedTasks: existing?.completedTasks ?? [],
             };
 
             return [
@@ -317,26 +326,54 @@ export function TasksProvider({
     function toggleTask(taskId: string) {
         if (!ready) return;
 
-        const taskIds = todayTasks.map((task) => task.id);
+        const task = todayTasks.find(
+            (item) => item.id === taskId
+        );
 
-        if (!taskIds.includes(taskId)) return;
+        if (!task) return;
+
+        const taskIds = todayTasks.map(
+            (item) => item.id
+        );
+
+        const completedAt = new Date().toISOString();
 
         setRecords((previous) => {
             const existing = previous.find(
                 (record) => record.date === today
             );
 
-            const completed = (existing?.completedTaskIds ?? [])
-                .filter((id) => taskIds.includes(id));
+            const completed = (
+                existing?.completedTaskIds ?? []
+            ).filter((id) => taskIds.includes(id));
 
-            const updatedCompleted = completed.includes(taskId)
+            const isCompleted = completed.includes(taskId);
+
+            const updatedCompleted = isCompleted
                 ? completed.filter((id) => id !== taskId)
                 : [...completed, taskId];
 
+            const snapshots = (
+                existing?.completedTasks ?? []
+            ).filter((item) => item.taskId !== taskId);
+
+            const updatedSnapshots = isCompleted
+                ? snapshots
+                : [
+                    ...snapshots,
+                    {
+                        taskId: task.id,
+                        title: task.title,
+                        category: task.category ?? 'other',
+                        completedAt,
+                    },
+                ];
+
             const updatedRecord: DailyRecord = {
                 date: today,
-                taskIds: taskIds,
+                taskIds,
                 completedTaskIds: updatedCompleted,
+                completedTasks: updatedSnapshots,
             };
 
             return [
