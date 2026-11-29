@@ -3,12 +3,15 @@ import { TouchableOpacity, Modal, TextInput, Switch } from 'react-native';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSettings } from '../context/SettingsContext';
-import type { WeekType } from '../context/ScheduleContext';
+import { useSchedule, type WeekType } from '../context/ScheduleContext';
+import { Alert } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import type { TaskCategory } from '../context/TasksContext';
+import { MaterialIcons } from '@expo/vector-icons';
 
 export default function Screen() {
   const { isDark, t } = useSettings();
+  const { scheduleItems, addScheduleItem, deleteScheduleItem, ready } = useSchedule();
   const [modalVisible, setModalVisible] = useState(false);
   const [itemTitle, setItemTitle] = useState('');
   const [notificationEnabled, setNotificationEnabled] =
@@ -50,6 +53,18 @@ export default function Screen() {
   );
   const [selectedWeek, setSelectedWeek] =
     useState<'odd' | 'even'>('odd');
+  const filteredItems = scheduleItems
+    .filter(
+      (item) =>
+        item.day === selectedDay &&
+        (
+          item.weekType === 'all' ||
+          item.weekType === selectedWeek
+        )
+    )
+    .sort((a, b) =>
+      a.startTime.localeCompare(b.startTime)
+    );
 
   const WEEK_DAYS = [
     { short: t.monShort, full: t.monday },
@@ -191,6 +206,136 @@ export default function Screen() {
         >
           {WEEK_DAYS[selectedDay].full}
         </Text>
+        {filteredItems.length === 0 && (
+          <Text
+            style={{
+              fontSize: 16,
+              color: colors.secondary,
+              textAlign: 'center',
+              paddingVertical: 24,
+            }}
+          >
+            {t.emptySchedule}
+          </Text>
+        )}
+
+        {filteredItems.map((item) => (
+          <View
+            key={item.id}
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 16,
+              padding: 16,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 14,
+            }}
+          >
+            <View style={{ gap: 4 }}>
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: 'bold',
+                  color: colors.active,
+                }}
+              >
+                {item.startTime}
+              </Text>
+
+              <Text
+                style={{
+                  fontSize: 15,
+                  color: colors.secondary,
+                }}
+              >
+                {item.endTime}
+              </Text>
+            </View>
+
+            <View
+              style={{
+                width: 3,
+                alignSelf: 'stretch',
+                backgroundColor: colors.active,
+                borderRadius: 3,
+              }}
+            />
+
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: 'bold',
+                  color: colors.text,
+                }}
+              >
+                {item.title}
+              </Text>
+
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: colors.secondary,
+                }}
+              >
+                {item.weekType === 'all'
+                  ? t.everyWeek
+                  : item.weekType === 'odd'
+                    ? t.oddWeek
+                    : t.evenWeek}
+              </Text>
+            </View>
+
+            <Text style={{ fontSize: 24 }}>
+              {TASK_CATEGORIES.find(
+                (category) => category.id === item.category
+              )?.icon ?? '📦'}
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => {
+                Alert.alert(
+                  item.title,
+                  undefined,
+                  [
+                    {
+                      text: t.delete,
+                      style: 'destructive',
+                      onPress: () => {
+                        Alert.alert(
+                          t.deleteScheduleItem,
+                          t.deleteScheduleConfirm,
+                          [
+                            {
+                              text: t.cancel,
+                              style: 'cancel',
+                            },
+                            {
+                              text: t.delete,
+                              style: 'destructive',
+                              onPress: () =>
+                                deleteScheduleItem(item.id),
+                            },
+                          ]
+                        );
+                      },
+                    },
+                    {
+                      text: t.cancel,
+                      style: 'cancel',
+                    },
+                  ]
+                );
+              }}
+            >
+              <MaterialIcons
+                name="more-vert"
+                size={26}
+                color={colors.secondary}
+              />
+            </TouchableOpacity>
+          </View>
+        ))}
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={{
@@ -477,6 +622,53 @@ export default function Screen() {
                   thumbColor="#FFFFFF"
                 />
               </View>
+              <TouchableOpacity
+                disabled={!ready || !itemTitle.trim()}
+                onPress={() => {
+                  if (!ready || !itemTitle.trim()) return;
+
+                  if (formatTime(endTime) <= formatTime(startTime)) {
+                    Alert.alert(t.invalidTimeRange);
+                    return;
+                  }
+
+                  addScheduleItem({
+                    title: itemTitle,
+                    day: selectedDay,
+                    startTime: formatTime(startTime),
+                    endTime: formatTime(endTime),
+                    weekType: itemWeekType,
+                    category: itemCategory,
+                    notificationEnabled,
+                  });
+
+                  setItemTitle('');
+                  setItemCategory('other');
+                  setItemWeekType('all');
+                  setNotificationEnabled(true);
+                  setStartTime(new Date(2000, 0, 1, 9, 0));
+                  setEndTime(new Date(2000, 0, 1, 10, 0));
+                  setTimePicker(null);
+                  setModalVisible(false);
+                }}
+                style={{
+                  backgroundColor: colors.active,
+                  borderRadius: 16,
+                  padding: 16,
+                  alignItems: 'center',
+                  opacity: ready && itemTitle.trim() ? 1 : 0.5,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 18,
+                    fontWeight: 'bold',
+                    color: isDark ? '#121212' : '#FFFFFF',
+                  }}
+                >
+                  {t.save}
+                </Text>
+              </TouchableOpacity>
 
               {timePicker !== null && (
                 <DateTimePicker
