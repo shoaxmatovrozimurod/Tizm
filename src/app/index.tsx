@@ -415,15 +415,6 @@ export default function HomeScreen() {
                             {item.icon}
                           </Text>
 
-                          <Text
-                            style={{
-                              fontSize: 13,
-                              color: colors.secondary,
-                              fontWeight: '500',
-                            }}
-                          >
-                            {t[item.label]}
-                          </Text>
                         </View>
                       ))}
                   </View>
