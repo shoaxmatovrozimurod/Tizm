@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TouchableOpacity, Modal, TextInput, Switch } from 'react-native';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,7 +10,7 @@ import type { TaskCategory } from '../context/TasksContext';
 import { MaterialIcons } from '@expo/vector-icons';
 
 export default function Screen() {
-  const { isDark, t } = useSettings();
+  const { isDark, t, academicWeek } = useSettings();
   const {
     scheduleItems,
     addScheduleItem,
@@ -60,7 +60,13 @@ export default function Screen() {
     (new Date().getDay() + 6) % 7
   );
   const [selectedWeek, setSelectedWeek] =
-    useState<'odd' | 'even'>('odd');
+    useState<'odd' | 'even'>(academicWeek ?? 'odd');
+
+  useEffect(() => {
+    if (academicWeek !== null) {
+      setSelectedWeek(academicWeek);
+    }
+  }, [academicWeek]);
   const filteredItems = scheduleItems
     .filter(
       (item) =>

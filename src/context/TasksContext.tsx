@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
+import { useSchedule } from './ScheduleContext';
+import { useSettings } from './SettingsContext';
+import { getAcademicWeek } from '../utils/academicWeek';
 import {
     createContext,
     useContext,
@@ -26,6 +29,9 @@ export type Task = {
     repeatDaily: boolean;
     notificationEnabled: boolean;
     createdAt: string;
+    source?: 'task' | 'schedule';
+    scheduleItemId?: string;
+    endTime?: string;
 };
 
 export type CompletedTaskSnapshot = {
@@ -130,6 +136,15 @@ export function TasksProvider({
     const [rewards, setRewards] = useState<Rewards>(initialRewards);
     const [ready, setReady] = useState(false);
     const [today, setToday] = useState(getLocalDate());
+    const {
+        scheduleItems,
+        ready: scheduleReady,
+    } = useSchedule();
+
+    const {
+        weekReference,
+        ready: settingsReady,
+    } = useSettings();
 
     useEffect(() => {
         function checkDate() {
@@ -153,14 +168,46 @@ export function TasksProvider({
         };
     }, []);
 
-    const todayTasks = tasks
-        .filter((task) => {
+    const todayDate = new Date(`${today}T12:00:00`);
+
+    const todayWeekDay = (todayDate.getDay() + 6) % 7;
+
+    const currentAcademicWeek = weekReference
+        ? getAcademicWeek(weekReference, todayDate)
+        : null;
+
+    const todayScheduleTasks: Task[] = scheduleItems
+        .filter((item) => {
+            return (
+                item.day === todayWeekDay &&
+                (
+                    item.weekType === 'all' ||
+                    item.weekType === currentAcademicWeek
+                )
+            );
+        })
+        .map((item) => ({
+            id: `schedule:${item.id}`,
+            title: item.title,
+            time: item.startTime,
+            endTime: item.endTime,
+            category: item.category,
+            repeatDaily: false,
+            notificationEnabled: item.notificationEnabled,
+            createdAt: todayDate.toISOString(),
+            source: 'schedule',
+            scheduleItemId: item.id,
+        }));
+
+    const todayTasks = [
+        ...tasks.filter((task) => {
             return (
                 task.repeatDaily ||
                 getLocalDate(new Date(task.createdAt)) === today
             );
-        })
-        .sort((a, b) => a.time.localeCompare(b.time));
+        }),
+        ...todayScheduleTasks,
+    ].sort((a, b) => a.time.localeCompare(b.time));
     const todayRecord = records.find(
         (record) => record.date === today
     );
@@ -168,7 +215,7 @@ export function TasksProvider({
     const completedTaskIds =
         todayRecord?.completedTaskIds ?? [];
     useEffect(() => {
-        if (!ready) return;
+        if (!ready || !scheduleReady || !settingsReady) return;
 
         const taskIds = todayTasks.map((task) => task.id);
 
@@ -208,7 +255,15 @@ export function TasksProvider({
                 updatedRecord,
             ];
         });
-    }, [tasks, today, ready]);
+    }, [
+        tasks,
+        today,
+        ready,
+        scheduleItems,
+        scheduleReady,
+        settingsReady,
+        weekReference,
+    ]);
     useEffect(() => {
         if (!ready) return;
 
@@ -347,7 +402,7 @@ export function TasksProvider({
     }
 
     function toggleTask(taskId: string) {
-        if (!ready) return;
+        if (!ready || !scheduleReady || !settingsReady) return;
 
         const task = todayTasks.find(
             (item) => item.id === taskId
