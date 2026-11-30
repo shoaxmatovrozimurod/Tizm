@@ -405,7 +405,7 @@ export function TasksProvider({
         if (!ready || !scheduleReady || !settingsReady) return;
 
         const task = todayTasks.find(
-            (item) => item.id === 
+            (item) => item.id === taskId
         );
 
         if (!task) return;
