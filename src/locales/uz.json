@@ -79,5 +79,10 @@
 "emptySchedule": "Bu kun uchun mashg‘ulotlar mavjud emas",
 "deleteScheduleItem": "Mashg‘ulotni o‘chirish",
 "deleteScheduleConfirm": "Mashg‘ulotni o‘chirishni xohlaysizmi?",
-"invalidTimeRange": "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak"
+"invalidTimeRange": "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak",
+"academicWeek": "O‘quv haftasi",
+"academicWeekDescription": "Joriy o‘quv haftasini belgilang",
+"automaticWeekChange": "Har dushanba avtomatik almashadi",
+"currentWeek": "Joriy hafta",
+"weekNotSelected": "Hafta belgilanmagan"
 }

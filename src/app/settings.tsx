@@ -17,6 +17,8 @@ export default function SettingsScreen() {
     t,
     setLanguage,
     setTheme,
+    academicWeek,
+    setAcademicWeek,
   } = useSettings();
 
   const colors = {
@@ -197,6 +199,87 @@ export default function SettingsScreen() {
               />
             </TouchableOpacity>
           ))}
+        </View>
+        {/* O‘quv haftasi */}
+        <View style={styles.sectionTitle}>
+          <MaterialIcons
+            name="calendar-today"
+            size={26}
+            color={colors.active}
+          />
+
+          <Text
+            style={[
+              styles.sectionText,
+              { color: colors.text },
+            ]}
+          >
+            {t.academicWeek}
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card },
+          ]}
+        >
+          <Text
+            style={{
+              fontSize: 16,
+              color: colors.secondary,
+              marginTop: 16,
+            }}
+          >
+            {t.academicWeekDescription}
+          </Text>
+
+          {(['odd', 'even'] as const).map((week, index) => (
+            <TouchableOpacity
+              key={week}
+              onPress={() => setAcademicWeek(week)}
+              style={[
+                styles.option,
+                index === 0 && {
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.border,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.optionText,
+                  { color: colors.text },
+                ]}
+              >
+                {week === 'odd' ? t.oddWeek : t.evenWeek}
+              </Text>
+
+              <MaterialIcons
+                name={
+                  academicWeek === week
+                    ? 'radio-button-checked'
+                    : 'radio-button-unchecked'
+                }
+                size={25}
+                color={
+                  academicWeek === week
+                    ? colors.active
+                    : colors.secondary
+                }
+              />
+            </TouchableOpacity>
+          ))}
+
+          <Text
+            style={{
+              fontSize: 15,
+              color: colors.secondary,
+              marginBottom: 16,
+            }}
+          >
+            {t.automaticWeekChange}
+          </Text>
         </View>
 
         {/* Ilova haqida */}

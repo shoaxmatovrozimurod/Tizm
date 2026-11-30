@@ -54,6 +54,27 @@ export function SettingsProvider({
   const academicWeek = weekReference
     ? getAcademicWeek(weekReference, currentDate)
     : null;
+  useEffect(() => {
+    function checkDate() {
+      setCurrentDate(new Date());
+    }
+
+    const interval = setInterval(checkDate, 60000);
+
+    const subscription = AppState.addEventListener(
+      'change',
+      (state) => {
+        if (state === 'active') {
+          checkDate();
+        }
+      }
+    );
+
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, []);
 
   const systemTheme = useColorScheme();
 

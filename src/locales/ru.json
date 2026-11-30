@@ -79,5 +79,10 @@
 "emptySchedule": "На этот день нет занятий",
 "deleteScheduleItem": "Удалить занятие",
 "deleteScheduleConfirm": "Вы хотите удалить занятие?",
-"invalidTimeRange": "Время окончания должно быть позже времени начала"
+"invalidTimeRange": "Время окончания должно быть позже времени начала",
+"academicWeek": "Учебная неделя",
+"academicWeekDescription": "Выберите текущую учебную неделю",
+"automaticWeekChange": "Автоматическая смена каждый понедельник",
+"currentWeek": "Текущая неделя",
+"weekNotSelected": "Неделя не выбрана"
 }
