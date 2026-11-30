@@ -6,7 +6,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useColorScheme } from 'react-native';
+import { AppState, useColorScheme } from 'react-native';
+import {
+  getAcademicWeek,
+  type AcademicWeek,
+  type WeekReference,
+} from '../utils/academicWeek';
 
 import uz from '../locales/uz.json';
 import ru from '../locales/ru.json';
@@ -22,6 +27,9 @@ type SettingsType = {
   theme: Theme;
   isDark: boolean;
   ready: boolean;
+  academicWeek: AcademicWeek | null;
+  weekReference: WeekReference | null;
+  setAcademicWeek: (value: AcademicWeek) => Promise<void>;
   t: typeof uz;
   setLanguage: (value: Language) => Promise<void>;
   setTheme: (value: Theme) => Promise<void>;
@@ -37,6 +45,15 @@ export function SettingsProvider({
   const [language, updateLanguage] = useState<Language>('uz');
   const [theme, updateTheme] = useState<Theme>('system');
   const [ready, setReady] = useState(false);
+  const [weekReference, setWeekReference] =
+    useState<WeekReference | null>(null);
+
+  const [currentDate, setCurrentDate] =
+    useState(new Date());
+
+  const academicWeek = weekReference
+    ? getAcademicWeek(weekReference, currentDate)
+    : null;
 
   const systemTheme = useColorScheme();
 
@@ -55,6 +72,13 @@ export function SettingsProvider({
         const savedTheme = await AsyncStorage.getItem(
           'theme'
         );
+        const savedWeekReference = await AsyncStorage.getItem(
+          'academic-week-reference'
+        );
+
+        if (savedWeekReference) {
+          setWeekReference(JSON.parse(savedWeekReference));
+        }
 
         if (
           savedLanguage === 'uz' ||
@@ -90,6 +114,26 @@ export function SettingsProvider({
     updateTheme(value);
     await AsyncStorage.setItem('theme', value);
   }
+  async function setAcademicWeek(value: AcademicWeek) {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+
+    const reference: WeekReference = {
+      date: `${year}-${month}-${day}`,
+      week: value,
+    };
+
+    setCurrentDate(now);
+    setWeekReference(reference);
+
+    await AsyncStorage.setItem(
+      'academic-week-reference',
+      JSON.stringify(reference)
+    );
+  }
 
   return (
     <SettingsContext.Provider
@@ -101,6 +145,9 @@ export function SettingsProvider({
         t: translations[language],
         setLanguage,
         setTheme,
+        academicWeek,
+        weekReference,
+        setAcademicWeek,
       }}
     >
       {children}

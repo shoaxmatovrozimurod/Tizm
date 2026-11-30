@@ -11,9 +11,17 @@ import { MaterialIcons } from '@expo/vector-icons';
 
 export default function Screen() {
   const { isDark, t } = useSettings();
-  const { scheduleItems, addScheduleItem, deleteScheduleItem, ready } = useSchedule();
+  const {
+    scheduleItems,
+    addScheduleItem,
+    updateScheduleItem,
+    deleteScheduleItem,
+    ready,
+  } = useSchedule();
   const [modalVisible, setModalVisible] = useState(false);
   const [itemTitle, setItemTitle] = useState('');
+  const [editingItemId, setEditingItemId] =
+    useState<string | null>(null);
   const [notificationEnabled, setNotificationEnabled] =
     useState(true);
   const [itemCategory, setItemCategory] =
@@ -299,6 +307,33 @@ export default function Screen() {
                   undefined,
                   [
                     {
+                      text: t.edit,
+                      onPress: () => {
+                        setEditingItemId(item.id);
+                        setItemTitle(item.title);
+                        setItemCategory(item.category);
+                        setItemWeekType(item.weekType);
+                        setNotificationEnabled(item.notificationEnabled);
+
+                        const [startHours, startMinutes] =
+                          item.startTime.split(':').map(Number);
+
+                        const [endHours, endMinutes] =
+                          item.endTime.split(':').map(Number);
+
+                        setStartTime(
+                          new Date(2000, 0, 1, startHours, startMinutes)
+                        );
+
+                        setEndTime(
+                          new Date(2000, 0, 1, endHours, endMinutes)
+                        );
+
+                        setTimePicker(null);
+                        setModalVisible(true);
+                      },
+                    },
+                    {
                       text: t.delete,
                       style: 'destructive',
                       onPress: () => {
@@ -337,7 +372,17 @@ export default function Screen() {
           </View>
         ))}
         <TouchableOpacity
-          onPress={() => setModalVisible(true)}
+          onPress={() => {
+            setEditingItemId(null);
+            setItemTitle('');
+            setItemCategory('other');
+            setItemWeekType('all');
+            setNotificationEnabled(true);
+            setStartTime(new Date(2000, 0, 1, 9, 0));
+            setEndTime(new Date(2000, 0, 1, 10, 0));
+            setTimePicker(null);
+            setModalVisible(true);
+          }}
           style={{
             backgroundColor: colors.active,
             borderRadius: 16,
@@ -394,7 +439,9 @@ export default function Screen() {
                   color: colors.text,
                 }}
               >
-                {t.addScheduleItem}
+                {editingItemId !== null
+                  ? t.editScheduleItem
+                  : t.addScheduleItem}
               </Text>
 
               <TouchableOpacity
@@ -632,7 +679,7 @@ export default function Screen() {
                     return;
                   }
 
-                  addScheduleItem({
+                  const itemData = {
                     title: itemTitle,
                     day: selectedDay,
                     startTime: formatTime(startTime),
@@ -640,7 +687,15 @@ export default function Screen() {
                     weekType: itemWeekType,
                     category: itemCategory,
                     notificationEnabled,
-                  });
+                  };
+
+                  if (editingItemId !== null) {
+                    updateScheduleItem(editingItemId, itemData);
+                  } else {
+                    addScheduleItem(itemData);
+                  }
+
+                  setEditingItemId(null);
 
                   setItemTitle('');
                   setItemCategory('other');
