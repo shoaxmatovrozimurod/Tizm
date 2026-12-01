@@ -408,7 +408,7 @@ export function TasksProvider({
             (item) => item.id === taskId
         );
 
-        if (!task) ;
+        if (!task) return;
 
         const taskIds = todayTasks.map(
             (item) => item.id
