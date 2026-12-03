@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 import { useSchedule } from './ScheduleContext';
-import { useSettings } from './SettingsContext';
+// import { useSettings } from './SettingsContext';
 // import { getAcademicWeek } from '../utils/academicWeek';
 import {
     createContext,
