@@ -122,11 +122,8 @@ export default function HomeScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 30 }}
-      ></ScrollView>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 30 }}
       >
+
         <View style={styles.header}>
           <Text style={[styles.logo, { color: colors.active }]}>
             Hozirkku.
@@ -510,6 +507,7 @@ export default function HomeScreen() {
                       color={colors.secondary}
                     />
                   </TouchableOpacity>
+                )}
               </View>
             ))}
           </View>
