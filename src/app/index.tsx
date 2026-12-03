@@ -389,7 +389,9 @@ export default function HomeScreen() {
                         color: colors.secondary,
                       }}
                     >
-                      {task.time}
+                      {task.source === 'schedule' && task.endTime
+                        ? `${task.time} – ${task.endTime}`
+                        : task.time}
                     </Text>
 
                     {TASK_CATEGORIES
@@ -419,6 +421,13 @@ export default function HomeScreen() {
                       ))}
                   </View>
                 </View>
+                {task.source === 'schedule' && (
+                  <MaterialIcons
+                    name="calendar-today"
+                    size={22}
+                    color={colors.active}
+                  />
+                )}
 
                 {task.repeatDaily && (
                   <MaterialIcons
@@ -435,71 +444,72 @@ export default function HomeScreen() {
                     color={colors.active}
                   />
                 )}
-                <TouchableOpacity
-                  onPress={() => {
-                    Alert.alert(
-                      task.title,
-                      '',
-                      [
-                        {
-                          text: t.cancel,
-                          style: 'cancel',
-                        },
-                        {
-                          text: t.edit,
-                          onPress: () => {
-                            setEditingTaskId(task.id);
-                            setTaskTitle(task.title);
-                            setTaskCategory(task.category ?? 'other');
-
-                            const [hours, minutes] = task.time
-                              .split(':')
-                              .map(Number);
-
-                            const time = new Date();
-                            time.setHours(hours, minutes, 0, 0);
-
-                            setTaskTime(time);
-                            setRepeatDaily(task.repeatDaily);
-                            setNotificationEnabled(task.notificationEnabled);
-                            setModalVisible(true);
+                {task.source !== 'schedule' && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      Alert.alert(
+                        task.title,
+                        '',
+                        [
+                          {
+                            text: t.cancel,
+                            style: 'cancel',
                           },
-                        },
-                        {
-                          text: t.delete,
-                          style: 'destructive',
-                          onPress: () => {
-                            Alert.alert(
-                              t.delete,
-                              language === 'uz'
-                                ? 'Vazifani butunlay o‘chirmoqchimisiz?'
-                                : language === 'ru'
-                                  ? 'Удалить задачу навсегда?'
-                                  : 'Delete this task permanently?',
-                              [
-                                {
-                                  text: t.cancel,
-                                  style: 'cancel',
-                                },
-                                {
-                                  text: t.delete,
-                                  style: 'destructive',
-                                  onPress: () => deleteTask(task.id),
-                                },
-                              ]
-                            );
+                          {
+                            text: t.edit,
+                            onPress: () => {
+                              setEditingTaskId(task.id);
+                              setTaskTitle(task.title);
+                              setTaskCategory(task.category ?? 'other');
+
+                              const [hours, minutes] = task.time
+                                .split(':')
+                                .map(Number);
+
+                              const time = new Date();
+                              time.setHours(hours, minutes, 0, 0);
+
+                              setTaskTime(time);
+                              setRepeatDaily(task.repeatDaily);
+                              setNotificationEnabled(task.notificationEnabled);
+                              setModalVisible(true);
+                            },
                           },
-                        },
-                      ]
-                    );
-                  }}
-                >
-                  <MaterialIcons
-                    name="more-vert"
-                    size={26}
-                    color={colors.secondary}
-                  />
-                </TouchableOpacity>
+                          {
+                            text: t.delete,
+                            style: 'destructive',
+                            onPress: () => {
+                              Alert.alert(
+                                t.delete,
+                                language === 'uz'
+                                  ? 'Vazifani butunlay o‘chirmoqchimisiz?'
+                                  : language === 'ru'
+                                    ? 'Удалить задачу навсегда?'
+                                    : 'Delete this task permanently?',
+                                [
+                                  {
+                                    text: t.cancel,
+                                    style: 'cancel',
+                                  },
+                                  {
+                                    text: t.delete,
+                                    style: 'destructive',
+                                    onPress: () => deleteTask(task.id),
+                                  },
+                                ]
+                              );
+                            },
+                          },
+                        ]
+                      );
+                    }}
+                  >
+                    <MaterialIcons
+                      name="more-vert"
+                      size={26}
+                      color={colors.secondary}
+                    />
+                  </TouchableOpacity>
               </View>
             ))}
           </View>
