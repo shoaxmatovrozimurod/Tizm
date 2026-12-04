@@ -4,6 +4,7 @@ import { useSchedule } from './ScheduleContext';
 import { useSettings } from './SettingsContext';
 import { getAcademicWeek } from '../utils/academicWeek';
 import { calculateStreak } from '../utils/streak';
+import { calculateTaskRewards } from '../utils/rewards';
 import {
     createContext,
     useContext,
@@ -375,6 +376,32 @@ export function TasksProvider({
             return {
                 ...previous,
                 ...streakData,
+            };
+        });
+    }, [
+        records,
+        today,
+        ready,
+        scheduleReady,
+        settingsReady,
+    ]);
+    useEffect(() => {
+        if (!ready || !scheduleReady || !settingsReady) return;
+
+        const taskRewards = calculateTaskRewards(records, today);
+
+        setRewards((previous) => {
+            if (
+                previous.coins === taskRewards.coins &&
+                previous.xp === taskRewards.xp
+            ) {
+                return previous;
+            }
+
+            return {
+                ...previous,
+                coins: taskRewards.coins,
+                xp: taskRewards.xp,
             };
         });
     }, [
