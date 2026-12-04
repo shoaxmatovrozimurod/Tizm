@@ -7,6 +7,7 @@ import Svg, {
 } from 'react-native-svg';
 import { useSettings } from '../context/SettingsContext';
 import { useTasks } from '../context/TasksContext';
+import { calculateLevel } from '../utils/level';
 
 export default function Screen() {
   const { isDark, t, language } = useSettings();
@@ -17,6 +18,7 @@ export default function Screen() {
     todayTasks,
     completedTaskIds,
   } = useTasks();
+  const playerLevel = calculateLevel(rewards.xp);
 
   const records = [
     ...savedRecords.filter((record) => record.date !== today),
@@ -463,6 +465,89 @@ export default function Screen() {
           </View>
         </View>
         <View style={{ gap: 12, marginTop: 12 }}>
+          <View
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 20,
+              padding: 18,
+              marginTop: 12,
+              gap: 14,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+              }}
+            >
+              <Text style={{ fontSize: 36 }}>⚡</Text>
+
+              <View style={{ flex: 1, gap: 5 }}>
+                <Text
+                  style={{
+                    fontSize: 24,
+                    fontWeight: 'bold',
+                    color: colors.text,
+                  }}
+                >
+                  {t.level}: {playerLevel.level}
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: colors.secondary,
+                  }}
+                >
+                  {rewards.xp} XP
+                </Text>
+              </View>
+
+              <Text
+                style={{
+                  fontSize: 24,
+                  fontWeight: 'bold',
+                  color: '#AB47BC',
+                }}
+              >
+                {playerLevel.progress}%
+              </Text>
+            </View>
+
+            <View
+              style={{
+                height: 10,
+                borderRadius: 10,
+                backgroundColor: isDark ? '#383838' : '#E5E5E5',
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  height: '100%',
+                  width: `${playerLevel.progress}%`,
+                  backgroundColor: '#AB47BC',
+                  borderRadius: 10,
+                }}
+              />
+            </View>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text style={{ color: colors.secondary, fontSize: 14 }}>
+                {playerLevel.currentXp} / {playerLevel.requiredXp} XP
+              </Text>
+
+              <Text style={{ color: colors.secondary, fontSize: 14 }}>
+                {t.level}: {playerLevel.level + 1}
+              </Text>
+            </View>
+          </View>
           {[
             [
               {
