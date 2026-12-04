@@ -84,5 +84,19 @@
 "academicWeekDescription": "Joriy o‘quv haftasini belgilang",
 "automaticWeekChange": "Har dushanba avtomatik almashadi",
 "currentWeek": "Joriy hafta",
-"weekNotSelected": "Hafta belgilanmagan"
+"weekNotSelected": "Hafta belgilanmagan",
+"achievements": "Yutuqlar",
+"firstTask": "Birinchi qadam",
+"firstPerfectDay": "Mukammal kun",
+"tasks10": "Intizom",
+"streak5": "Barqarorlik",
+"streak7": "Kuchli iroda",
+"streak10": "Qat’iyat",
+"streak30": "Intizom ustasi",
+"tasks100": "Tinimsiz rivojlanish",
+"coins1000": "Boylik sari",
+"level10": "Tajribali",
+"tasks1000": "Afsona",
+"achievementLocked": "Yopiq",
+"achievementUnlocked": "Ochildi"
 }

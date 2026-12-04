@@ -84,5 +84,19 @@
 "academicWeekDescription": "Выберите текущую учебную неделю",
 "automaticWeekChange": "Автоматическая смена каждый понедельник",
 "currentWeek": "Текущая неделя",
-"weekNotSelected": "Неделя не выбрана"
+"weekNotSelected": "Неделя не выбрана",
+"achievements": "Достижения",
+"firstTask": "Первый шаг",
+"firstPerfectDay": "Идеальный день",
+"tasks10": "Дисциплина",
+"streak5": "Стабильность",
+"streak7": "Сила воли",
+"streak10": "Решимость",
+"streak30": "Мастер дисциплины",
+"tasks100": "Непрерывное развитие",
+"coins1000": "Путь к богатству",
+"level10": "Опытный",
+"tasks1000": "Легенда",
+"achievementLocked": "Закрыто",
+"achievementUnlocked": "Открыто"
 }

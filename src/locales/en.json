@@ -84,5 +84,19 @@
 "academicWeekDescription": "Select the current academic week",
 "automaticWeekChange": "Automatically changes every Monday",
 "currentWeek": "Current week",
-"weekNotSelected": "Week not selected"
+"weekNotSelected": "Week not selected",
+"achievements": "Achievements",
+"firstTask": "First step",
+"firstPerfectDay": "Perfect day",
+"tasks10": "Discipline",
+"streak5": "Consistency",
+"streak7": "Willpower",
+"streak10": "Determination",
+"streak30": "Discipline master",
+"tasks100": "Continuous growth",
+"coins1000": "Road to wealth",
+"level10": "Experienced",
+"tasks1000": "Legend",
+"achievementLocked": "Locked",
+"achievementUnlocked": "Unlocked"
 }
