@@ -5,6 +5,7 @@ import { useSettings } from './SettingsContext';
 import { getAcademicWeek } from '../utils/academicWeek';
 import { calculateStreak } from '../utils/streak';
 import { calculateTaskRewards } from '../utils/rewards';
+import { getUnlockedAchievements } from '../utils/achievements';
 import {
     createContext,
     useContext,
@@ -406,6 +407,46 @@ export function TasksProvider({
         });
     }, [
         records,
+        today,
+        ready,
+        scheduleReady,
+        settingsReady,
+    ]);
+    useEffect(() => {
+        if (!ready || !scheduleReady || !settingsReady) return;
+
+        const unlocked = getUnlockedAchievements(
+            records,
+            rewards,
+            today
+        );
+
+        setRewards((previous) => {
+            const newAchievements = unlocked.filter(
+                (achievement) =>
+                    !previous.achievements.some(
+                        (item) => item.id === achievement.id
+                    )
+            );
+
+            if (newAchievements.length === 0) {
+                return previous;
+            }
+
+            return {
+                ...previous,
+                achievements: [
+                    ...previous.achievements,
+                    ...newAchievements.map((achievement) => ({
+                        id: achievement.id,
+                        unlockedAt: new Date().toISOString(),
+                    })),
+                ],
+            };
+        });
+    }, [
+        records,
+        rewards,
         today,
         ready,
         scheduleReady,
