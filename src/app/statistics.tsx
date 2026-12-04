@@ -466,7 +466,16 @@ export default function Screen() {
           {[
             [
               {
-                icon: '🔥',
+                icon:
+                  rewards.currentStreak >= 30
+                    ? '☀️'
+                    : rewards.currentStreak >= 10
+                      ? '☄️'
+                      : rewards.currentStreak >= 5
+                        ? '🔥'
+                        : rewards.currentStreak >= 1
+                          ? '🕯️'
+                          : '❄️',
                 label: language === 'uz'
                   ? 'Ketma-ket kunlar'
                   : language === 'ru'

@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { useSchedule } from './ScheduleContext';
 import { useSettings } from './SettingsContext';
 import { getAcademicWeek } from '../utils/academicWeek';
+import { calculateStreak } from '../utils/streak';
 import {
     createContext,
     useContext,
@@ -357,6 +358,32 @@ export function TasksProvider({
 
         saveData();
     }, [tasks, records, rewards, ready]);
+    useEffect(() => {
+        if (!ready || !scheduleReady || !settingsReady) return;
+
+        const streakData = calculateStreak(records, today);
+
+        setRewards((previous) => {
+            if (
+                previous.currentStreak === streakData.currentStreak &&
+                previous.longestStreak === streakData.longestStreak &&
+                previous.lastSuccessfulDate === streakData.lastSuccessfulDate
+            ) {
+                return previous;
+            }
+
+            return {
+                ...previous,
+                ...streakData,
+            };
+        });
+    }, [
+        records,
+        today,
+        ready,
+        scheduleReady,
+        settingsReady,
+    ]);
     const worldProgress: Record<TaskCategory, number> = {
         education: 0,
         technology: 0,
