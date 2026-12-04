@@ -86,3 +86,46 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
         target: 1000,
     },
 ];
+export function getUnlockedAchievements(
+    records: DailyRecord[],
+    rewards: Rewards,
+    today: string
+) {
+    let completedTasks = 0;
+    let perfectDays = 0;
+
+    for (const record of records) {
+        if (record.date > today) continue;
+
+        const completedIds = new Set([
+            ...record.completedTaskIds,
+            ...(record.completedTasks ?? []).map(
+                (task) => task.taskId
+            ),
+        ]);
+
+        completedTasks += completedIds.size;
+
+        if (
+            record.taskIds.length > 0 &&
+            record.taskIds.every((id) =>
+                record.completedTaskIds.includes(id)
+            )
+        ) {
+            perfectDays += 1;
+        }
+    }
+
+    const progress: Record<AchievementCondition, number> = {
+        tasks: completedTasks,
+        perfectDays,
+        streak: rewards.longestStreak,
+        coins: rewards.coins,
+        level: calculateLevel(rewards.xp).level,
+    };
+
+    return ACHIEVEMENTS.filter(
+        (achievement) =>
+            progress[achievement.condition] >= achievement.target
+    );
+}
