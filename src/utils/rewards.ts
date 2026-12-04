@@ -1,4 +1,5 @@
 import type { DailyRecord } from '../context/TasksContext';
+import { calculateStreak } from './streak';
 
 export const REWARD_CONFIG = {
     taskCoins: 5,
@@ -43,6 +44,18 @@ export function calculateTaskRewards(
         if (isPerfectDay) {
             coins += REWARD_CONFIG.perfectDayCoins;
             xp += REWARD_CONFIG.perfectDayXp;
+        }
+    }
+
+    const { longestStreak } = calculateStreak(
+        records,
+        today
+    );
+
+    for (const bonus of STREAK_BONUSES) {
+        if (longestStreak >= bonus.days) {
+            coins += bonus.coins;
+            xp += bonus.xp;
         }
     }
 
