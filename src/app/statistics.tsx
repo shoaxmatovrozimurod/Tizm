@@ -8,6 +8,7 @@ import Svg, {
 import { useSettings } from '../context/SettingsContext';
 import { useTasks } from '../context/TasksContext';
 import { calculateLevel } from '../utils/level';
+import { ACHIEVEMENTS } from '../utils/achievements';
 
 export default function Screen() {
   const { isDark, t, language } = useSettings();
@@ -462,6 +463,108 @@ export default function Screen() {
                 </Text>
               </View>
             ))}
+          </View>
+        </View>
+        <View
+          style={{
+            backgroundColor: colors.card,
+            borderRadius: 20,
+            padding: 16,
+            marginTop: 12,
+            gap: 16,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: 'bold',
+                color: colors.text,
+              }}
+            >
+              🏆 {t.achievements}
+            </Text>
+
+            <Text
+              style={{
+                fontSize: 18,
+                fontWeight: 'bold',
+                color: '#FFC107',
+              }}
+            >
+              {ACHIEVEMENTS.filter((achievement) =>
+                rewards.achievements.some(
+                  (item) => item.id === achievement.id
+                )
+              ).length}/{ACHIEVEMENTS.length}
+            </Text>
+          </View>
+
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              rowGap: 16,
+            }}
+          >
+            {ACHIEVEMENTS.map((achievement) => {
+              const unlocked = rewards.achievements.some(
+                (item) => item.id === achievement.id
+              );
+
+              return (
+                <View
+                  key={achievement.id}
+                  style={{
+                    width: '31%',
+                    alignItems: 'center',
+                    gap: 8,
+                    paddingVertical: 12,
+                    borderRadius: 16,
+                    borderWidth: 1,
+                    borderColor: unlocked
+                      ? '#FFC107'
+                      : colors.secondary,
+                    opacity: unlocked ? 1 : 0.45,
+                  }}
+                >
+                  <Text style={{ fontSize: 32 }}>
+                    {unlocked ? achievement.icon : '🔒'}
+                  </Text>
+
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      color: colors.text,
+                      textAlign: 'center',
+                      fontWeight: '600',
+                    }}
+                  >
+                    {t[achievement.id as keyof typeof t]}
+                  </Text>
+
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: unlocked
+                        ? '#4CAF50'
+                        : colors.secondary,
+                    }}
+                  >
+                    {unlocked
+                      ? t.achievementUnlocked
+                      : t.achievementLocked}
+                  </Text>
+                </View>
+              );
+            })}
           </View>
         </View>
         <View style={{ gap: 12, marginTop: 12 }}>
