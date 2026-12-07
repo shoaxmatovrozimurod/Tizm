@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSettings } from '@/context/SettingsContext';
 import { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { sendTestNotification } from '../utils/notifications';
 import {
   useTasks,
   type TaskCategory,
@@ -601,7 +602,32 @@ export default function HomeScreen() {
                 />
               </TouchableOpacity>
             </View>
-
+            <TouchableOpacity
+              onPress={async () => {
+                try {
+                  await sendTestNotification();
+                } catch (error) {
+                  console.error(error);
+                }
+              }}
+              style={{
+                backgroundColor: '#4CAF50',
+                padding: 14,
+                borderRadius: 12,
+                marginBottom: 12,
+              }}
+            >
+              <Text
+                style={{
+                  color: '#FFFFFF',
+                  fontSize: 16,
+                  textAlign: 'center',
+                  fontWeight: 'bold',
+                }}
+              >
+                Bildirishnomani sinash
+              </Text>
+            </TouchableOpacity>
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
