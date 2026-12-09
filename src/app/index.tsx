@@ -612,7 +612,7 @@ export default function HomeScreen() {
               }}
               style={{
                 backgroundColor: '#4CAF50',
-                padding: 14,
+                // padding: 14,
                 borderRadius: 12,
                 marginBottom: 12,
               }}
