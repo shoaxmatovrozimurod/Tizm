@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
         shouldShowBanner: true,
@@ -8,8 +9,10 @@ Notifications.setNotificationHandler({
         shouldSetBadge: false,
     }),
 });
+
 export async function requestNotificationPermission() {
     await setupNotificationChannel();
+
     const { status } =
         await Notifications.getPermissionsAsync();
 
@@ -22,6 +25,7 @@ export async function requestNotificationPermission() {
 
     return newStatus === 'granted';
 }
+
 export async function setupNotificationChannel() {
     if (Platform.OS !== 'android') return;
 
@@ -30,11 +34,10 @@ export async function setupNotificationChannel() {
         {
             name: 'Hozirkku',
             importance: Notifications.AndroidImportance.HIGH,
-            vibrationPattern: [0, 250, 250, 250],
-            sound: 'default',
         }
     );
 }
+
 export async function sendTestNotification() {
     const granted = await requestNotificationPermission();
 
