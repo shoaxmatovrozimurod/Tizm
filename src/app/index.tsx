@@ -549,43 +549,6 @@ export default function HomeScreen() {
             ))}
           </View>
 
-          <TouchableOpacity
-            onPress={() => {
-              setEditingTaskId(null);
-              setTaskTitle('');
-              setTaskCategory('other');
-              setTaskTime(new Date());
-              setRepeatDaily(true);
-              setNotificationEnabled(true);
-              setShowTimePicker(false);
-              setModalVisible(true);
-            }}
-            style={[
-              styles.addButton,
-              { backgroundColor: colors.active },
-            ]}
-          >
-            <MaterialIcons
-              name="add"
-              size={26}
-              color={isDark ? '#121212' : '#FFFFFF'}
-            />
-
-            <Text
-              style={[
-                styles.addButtonText,
-                { color: isDark ? '#121212' : '#FFFFFF' },
-              ]}
-            >
-              {editingTaskId !== null
-                ? language === 'uz'
-                  ? 'Vazifani tahrirlash'
-                  : language === 'ru'
-                    ? 'Редактировать задачу'
-                    : 'Edit task'
-                : t.addTask}            </Text>
-          </TouchableOpacity>
-
         </View>
       </ScrollView>
       <Modal
