@@ -141,9 +141,45 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.content}>
-          <Text style={[styles.title, { color: colors.text }]}>
-            {t.tasks}
-          </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <Text style={[styles.title, { color: colors.text, flex: 1 }]}>
+              {t.tasks}
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => {
+                setEditingTaskId(null);
+                setTaskTitle('');
+                setTaskCategory('other');
+                setTaskTime(new Date());
+                setRepeatDaily(true);
+                setNotificationEnabled(true);
+                setShowTimePicker(false);
+                setModalVisible(true);
+              }}
+              style={{
+                backgroundColor: colors.active,
+                width: 48,
+                height: 48,
+                borderRadius: 14,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <MaterialIcons
+                name="add"
+                size={30}
+                color={isDark ? '#121212' : '#FFFFFF'}
+              />
+            </TouchableOpacity>
+          </View>
 
           <Text
             style={[
