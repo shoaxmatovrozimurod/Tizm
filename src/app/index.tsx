@@ -1,26 +1,26 @@
 
-import { MaterialIcons } from '@expo/vector-icons';
-import Svg, { Circle } from 'react-native-svg';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSettings } from '@/context/SettingsContext';
-import { useState } from 'react';
+import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { sendTestNotification } from '../utils/notifications';
+import { useState } from 'react';
+import {
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 import {
   useTasks,
   type TaskCategory,
 } from '../context/TasksContext';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  Modal,
-  TextInput,
-  Switch,
-  ScrollView,
-  Alert,
-} from 'react-native';
+import { sendTestNotification } from '../utils/notifications';
 
 const TASK_CATEGORIES = [
   {
@@ -600,6 +600,60 @@ export default function HomeScreen() {
                   color={colors.text}
                 />
               </TouchableOpacity>
+              <TouchableOpacity
+                disabled={!ready || !taskTitle.trim()}
+                onPress={() => {
+                  const hours = String(taskTime.getHours()).padStart(2, '0');
+                  const minutes = String(taskTime.getMinutes()).padStart(2, '0');
+
+                  if (editingTaskId !== null) {
+                    updateTask(
+                      editingTaskId,
+                      taskTitle,
+                      `${hours}:${minutes}`,
+                      repeatDaily,
+                      notificationEnabled,
+                      taskCategory
+                    );
+                  } else {
+                    addTask(
+                      taskTitle,
+                      `${hours}:${minutes}`,
+                      repeatDaily,
+                      notificationEnabled,
+                      taskCategory
+                    );
+                  }
+
+                  setEditingTaskId(null);
+
+                  setTaskTitle('');
+                  setTaskTime(new Date());
+                  setRepeatDaily(true);
+                  setNotificationEnabled(true);
+                  setModalVisible(false);
+                }}
+                style={{
+                  backgroundColor: colors.active,
+                  borderRadius: 12,
+                  paddingHorizontal: 14,
+                  height: 44,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginTop: 0,
+                  opacity: ready && taskTitle.trim() ? 1 : 0.5,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 18,
+                    fontWeight: 'bold',
+                    color: isDark ? '#121212' : '#FFFFFF',
+                  }}
+                >
+                  {t.save}
+                </Text>
+              </TouchableOpacity>
             </View>
             <TouchableOpacity
               onPress={async () => {
@@ -848,58 +902,7 @@ export default function HomeScreen() {
                   />
                 </View>
               </View>
-              <TouchableOpacity
-                disabled={!ready || !taskTitle.trim()}
-                onPress={() => {
-                  const hours = String(taskTime.getHours()).padStart(2, '0');
-                  const minutes = String(taskTime.getMinutes()).padStart(2, '0');
 
-                  if (editingTaskId !== null) {
-                    updateTask(
-                      editingTaskId,
-                      taskTitle,
-                      `${hours}:${minutes}`,
-                      repeatDaily,
-                      notificationEnabled,
-                      taskCategory
-                    );
-                  } else {
-                    addTask(
-                      taskTitle,
-                      `${hours}:${minutes}`,
-                      repeatDaily,
-                      notificationEnabled,
-                      taskCategory
-                    );
-                  }
-
-                  setEditingTaskId(null);
-
-                  setTaskTitle('');
-                  setTaskTime(new Date());
-                  setRepeatDaily(true);
-                  setNotificationEnabled(true);
-                  setModalVisible(false);
-                }}
-                style={{
-                  backgroundColor: colors.active,
-                  borderRadius: 16,
-                  padding: 18,
-                  alignItems: 'center',
-                  marginTop: 24,
-                  opacity: ready && taskTitle.trim() ? 1 : 0.5,
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 18,
-                    fontWeight: 'bold',
-                    color: isDark ? '#121212' : '#FFFFFF',
-                  }}
-                >
-                  {t.save}
-                </Text>
-              </TouchableOpacity>
             </ScrollView>
           </View>
         </View>
