@@ -635,12 +635,12 @@ export default function HomeScreen() {
                 }}
                 style={{
                   backgroundColor: colors.active,
-                  borderRadius: 12,
+                  borderRadius: 9,
                   paddingHorizontal: 14,
                   height: 44,
                   justifyContent: 'center',
                   alignItems: 'center',
-                  marginTop: 0,
+                  marginBottom: 5,
                   opacity: ready && taskTitle.trim() ? 1 : 0.5,
                 }}
               >
