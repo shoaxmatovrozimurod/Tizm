@@ -88,6 +88,44 @@ export function ScheduleProvider({
             JSON.stringify(scheduleItems)
         ).catch(console.error);
     }, [scheduleItems, ready]);
+    useEffect(() => {
+        if (!ready || !settingsReady) return;
+
+        async function refreshNotifications() {
+            for (const item of scheduleItems) {
+                if (!item.notificationEnabled) continue;
+
+                await scheduleClassNotifications(
+                    item.id,
+                    item.title,
+                    item.day,
+                    item.startTime,
+                    item.weekType,
+                    weekReference
+                );
+            }
+        }
+
+        refreshNotifications().catch(console.error);
+
+        const subscription = AppState.addEventListener(
+            'change',
+            (state) => {
+                if (state === 'active') {
+                    refreshNotifications().catch(console.error);
+                }
+            }
+        );
+
+        return () => {
+            subscription.remove();
+        };
+    }, [
+        ready,
+        settingsReady,
+        scheduleItems,
+        weekReference,
+    ]);
     function addScheduleItem(
         item: Omit<ScheduleItem, 'id'>
     ) {
