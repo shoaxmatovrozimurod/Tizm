@@ -148,16 +148,7 @@ export function ScheduleProvider({
         item: Omit<ScheduleItem, 'id'>
     ) {
         if (!ready || !item.title.trim()) return;
-        if (item.notificationEnabled && settingsReady) {
-            scheduleClassNotifications(
-                id,
-                item.title.trim(),
-                item.day,
-                item.startTime,
-                item.weekType,
-                weekReference
-            ).catch(console.error);
-        } else {
+        if (!item.notificationEnabled) {
             cancelScheduleNotifications(id).catch(console.error);
         }
 
