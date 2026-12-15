@@ -54,6 +54,10 @@ export function ScheduleProvider({
         useState<ScheduleItem[]>([]);
 
     const [ready, setReady] = useState(false);
+    const {
+        weekReference,
+        ready: settingsReady,
+    } = useSettings();
 
     useEffect(() => {
         async function loadSchedule() {
