@@ -142,16 +142,6 @@ export function ScheduleProvider({
             ...previous,
             newItem,
         ]);
-        if (newItem.notificationEnabled && settingsReady) {
-            scheduleClassNotifications(
-                newItem.id,
-                newItem.title,
-                newItem.day,
-                newItem.startTime,
-                newItem.weekType,
-                weekReference
-            ).catch(console.error);
-        }
     }
     function updateScheduleItem(
         id: string,
