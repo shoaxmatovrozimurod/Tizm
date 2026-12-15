@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState } from 'react-native';
 
 import {
     createContext,
@@ -7,12 +8,12 @@ import {
     useState,
     type ReactNode,
 } from 'react';
-import type { TaskCategory } from './TasksContext';
 import { useSettings } from './SettingsContext';
+import type { TaskCategory } from './TasksContext';
 
 import {
-    scheduleClassNotifications,
     cancelScheduleNotifications,
+    scheduleClassNotifications,
 } from '../utils/notifications';
 
 export type WeekType = 'all' | 'odd' | 'even';
