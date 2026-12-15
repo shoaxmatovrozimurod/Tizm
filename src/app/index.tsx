@@ -20,7 +20,6 @@ import {
   useTasks,
   type TaskCategory,
 } from '../context/TasksContext';
-import { sendTestNotification } from '../utils/notifications';
 
 const TASK_CATEGORIES = [
   {
@@ -657,32 +656,7 @@ export default function HomeScreen() {
                 </Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              onPress={async () => {
-                try {
-                  await sendTestNotification();
-                } catch (error) {
-                  console.error(error);
-                }
-              }}
-              style={{
-                backgroundColor: '#4CAF50',
-                padding: 14,
-                borderRadius: 12,
-                marginBottom: 12,
-              }}
-            >
-              <Text
-                style={{
-                  color: '#FFFFFF',
-                  fontSize: 16,
-                  textAlign: 'center',
-                  fontWeight: 'bold',
-                }}
-              >
-                Bildirishnomani sinash
-              </Text>
-            </TouchableOpacity>
+          
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"

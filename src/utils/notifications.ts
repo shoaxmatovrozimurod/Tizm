@@ -58,3 +58,53 @@ export async function sendTestNotification() {
 
     return true;
 }
+export async function scheduleTaskNotification(
+    taskId: string,
+    title: string,
+    time: string,
+    repeatDaily: boolean
+) {
+    const granted = await requestNotificationPermission();
+
+    if (!granted) return false;
+
+    const [hours, minutes] = time.split(':').map(Number);
+
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+
+    await cancelTaskNotification(taskId);
+
+    if (!repeatDaily && date <= new Date()) {
+        return false;
+    }
+
+    await Notifications.scheduleNotificationAsync({
+        identifier: `task-${taskId}`,
+        content: {
+            title: 'Hozirkku.',
+            body: title,
+            sound: 'default',
+        },
+        trigger: repeatDaily
+            ? {
+                type: Notifications.SchedulableTriggerInputTypes.DAILY,
+                hour: hours,
+                minute: minutes,
+                channelId: 'tasks',
+            }
+            : {
+                type: Notifications.SchedulableTriggerInputTypes.DATE,
+                date: date,
+                channelId: 'tasks',
+            },
+    });
+
+    return true;
+}
+
+export async function cancelTaskNotification(taskId: string) {
+    await Notifications.cancelScheduledNotificationAsync(
+        `task-${taskId}`
+    );
+}
