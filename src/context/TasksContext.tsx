@@ -589,6 +589,16 @@ export function TasksProvider({
         category?: TaskCategory
     ) {
         if (!ready || !title.trim()) return;
+        if (notificationEnabled) {
+            scheduleTaskNotification(
+                taskId,
+                title.trim(),
+                time,
+                repeatDaily
+            ).catch(console.error);
+        } else {
+            cancelTaskNotification(taskId).catch(console.error);
+        }
 
         setTasks((previous) =>
             previous.map((task) =>
