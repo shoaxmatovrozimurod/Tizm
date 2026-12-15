@@ -498,6 +498,14 @@ export function TasksProvider({
         };
 
         setTasks((previous) => [...previous, newTask]);
+        if (newTask.notificationEnabled) {
+            scheduleTaskNotification(
+                newTask.id,
+                newTask.title,
+                newTask.time,
+                newTask.repeatDaily
+            ).catch(console.error);
+        }
     }
 
     function toggleTask(taskId: string) {
@@ -564,6 +572,8 @@ export function TasksProvider({
 
     function deleteTask(taskId: string) {
         if (!ready) return;
+
+        cancelTaskNotification(taskId).catch(console.error);
 
         setTasks((previous) =>
             previous.filter((task) => task.id !== taskId)
