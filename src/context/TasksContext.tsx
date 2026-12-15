@@ -7,6 +7,10 @@ import { calculateStreak } from '../utils/streak';
 import { calculateTaskRewards } from '../utils/rewards';
 import { getUnlockedAchievements } from '../utils/achievements';
 import {
+    scheduleTaskNotification,
+    cancelTaskNotification,
+} from '../utils/notifications';
+import {
     createContext,
     useContext,
     useEffect,
