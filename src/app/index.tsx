@@ -579,6 +579,8 @@ export default function HomeScreen() {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                gap: 10,
+                marginBottom: 16,
               }}
             >
               <Text
