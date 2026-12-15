@@ -128,3 +128,76 @@ export async function cancelScheduleNotifications(
         }
     }
 }
+export async function scheduleClassNotifications(
+    scheduleId: string,
+    title: string,
+    day: number,
+    time: string,
+    weekType: 'all' | 'odd' | 'even',
+    reference: WeekReference | null
+) {
+    await cancelScheduleNotifications(scheduleId);
+
+    const granted = await requestNotificationPermission();
+
+    if (!granted) return false;
+
+    if (weekType !== 'all' && !reference) {
+        return false;
+    }
+
+    const [hours, minutes] = time.split(':').map(Number);
+
+    if (weekType === 'all') {
+        await Notifications.scheduleNotificationAsync({
+            identifier: `schedule-${scheduleId}-weekly`,
+            content: {
+                title: 'Hozirkku.',
+                body: title,
+                sound: 'default',
+            },
+            trigger: {
+                type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+                weekday: ((day + 1) % 7) + 1,
+                hour: hours,
+                minute: minutes,
+                channelId: 'tasks',
+            },
+        });
+
+        return true;
+    }
+
+    const now = new Date();
+
+    for (let i = 0; i < 28; i++) {
+        const date = new Date(now);
+
+        date.setDate(date.getDate() + i);
+        date.setHours(hours, minutes, 0, 0);
+
+        if (date <= now) continue;
+
+        if ((date.getDay() + 6) % 7 !== day) continue;
+
+        if (reference &&
+            getAcademicWeek(reference, date) !== weekType
+        ) continue;
+
+        await Notifications.scheduleNotificationAsync({
+            identifier: `schedule-${scheduleId}-${date.getTime()}`,
+            content: {
+                title: 'Hozirkku.',
+                body: title,
+                sound: 'default',
+            },
+            trigger: {
+                type: Notifications.SchedulableTriggerInputTypes.DATE,
+                date,
+                channelId: 'tasks',
+            },
+        });
+    }
+
+    return true;
+}
