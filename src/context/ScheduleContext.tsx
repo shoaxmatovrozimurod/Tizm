@@ -8,6 +8,12 @@ import {
     type ReactNode,
 } from 'react';
 import type { TaskCategory } from './TasksContext';
+import { useSettings } from './SettingsContext';
+
+import {
+    scheduleClassNotifications,
+    cancelScheduleNotifications,
+} from '../utils/notifications';
 
 export type WeekType = 'all' | 'odd' | 'even';
 
