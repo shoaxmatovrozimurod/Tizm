@@ -176,6 +176,10 @@ export function ScheduleProvider({
     function deleteScheduleItem(id: string) {
         if (!ready) return;
 
+        notificationQueue.current = notificationQueue.current
+            .then(() => cancelScheduleNotifications(id))
+            .catch(console.error);
+
         setScheduleItems((previous) =>
             previous.filter((item) => item.id !== id)
         );
