@@ -110,13 +110,17 @@ export function ScheduleProvider({
             }
         }
 
-        refreshNotifications().catch(console.error);
+        notificationQueue.current = notificationQueue.current
+            .then(refreshNotifications)
+            .catch(console.error);
 
         const subscription = AppState.addEventListener(
             'change',
             (state) => {
                 if (state === 'active') {
-                    refreshNotifications().catch(console.error);
+                    notificationQueue.current = notificationQueue.current
+                        .then(refreshNotifications)
+                        .catch(console.error);
                 }
             }
         );
