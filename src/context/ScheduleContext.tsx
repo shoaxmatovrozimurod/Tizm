@@ -56,6 +56,9 @@ export function ScheduleProvider({
         useState<ScheduleItem[]>([]);
 
     const [ready, setReady] = useState(false);
+    const notificationQueue = useRef<Promise<void>>(
+        Promise.resolve()
+    );
     const {
         weekReference,
         ready: settingsReady,
