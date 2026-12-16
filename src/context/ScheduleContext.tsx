@@ -157,7 +157,9 @@ export function ScheduleProvider({
     ) {
         if (!ready || !item.title.trim()) return;
         if (!item.notificationEnabled) {
-            cancelScheduleNotifications(id).catch(console.error);
+            notificationQueue.current = notificationQueue.current
+                .then(() => cancelScheduleNotifications(id))
+                .catch(console.error);
         }
 
         setScheduleItems((previous) =>
