@@ -18,7 +18,10 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.webpalkovnik.hozirkku"
+      "package": "com.webpalkovnik.hozirkku",
+      "permissions": [
+          "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "output": "server",
