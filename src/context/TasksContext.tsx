@@ -210,10 +210,13 @@ export function TasksProvider({
 
     const todayTasks = [
         ...tasks.filter((task) => {
-            return (
-                task.repeatDaily ||
-                getLocalDate(new Date(task.createdAt)) === today
-            );
+            const taskDate =
+                task.scheduledDate ??
+                getLocalDate(new Date(task.createdAt));
+
+            return task.repeatDaily
+                ? taskDate <= today
+                : taskDate === today;
         }),
         ...todayScheduleTasks,
     ].sort((a, b) => a.time.localeCompare(b.time));
