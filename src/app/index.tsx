@@ -163,9 +163,11 @@ export default function HomeScreen() {
                 setTaskTitle('');
                 setTaskCategory('other');
                 setTaskTime(new Date());
+                setTaskDate(new Date());
                 setRepeatDaily(true);
                 setNotificationEnabled(true);
                 setShowTimePicker(false);
+                setShowDatePicker(false);
                 setModalVisible(true);
               }}
               style={{
@@ -508,6 +510,11 @@ export default function HomeScreen() {
                               time.setHours(hours, minutes, 0, 0);
 
                               setTaskTime(time);
+                              setTaskDate(
+                                task.scheduledDate
+                                  ? new Date(`${task.scheduledDate}T00:00:00`)
+                                  : new Date(task.createdAt)
+                              );
                               setRepeatDaily(task.repeatDaily);
                               setNotificationEnabled(task.notificationEnabled);
                               setModalVisible(true);
@@ -619,7 +626,8 @@ export default function HomeScreen() {
                       `${hours}:${minutes}`,
                       repeatDaily,
                       notificationEnabled,
-                      taskCategory
+                      taskCategory,
+                      `${taskDate.getFullYear()}-${String(taskDate.getMonth() + 1).padStart(2, '0')}-${String(taskDate.getDate()).padStart(2, '0')}`
                     );
                   } else {
                     addTask(
@@ -627,14 +635,15 @@ export default function HomeScreen() {
                       `${hours}:${minutes}`,
                       repeatDaily,
                       notificationEnabled,
-                      taskCategory
+                      taskCategory,
+                      `${taskDate.getFullYear()}-${String(taskDate.getMonth() + 1).padStart(2, '0')}-${String(taskDate.getDate()).padStart(2, '0')}`
                     );
                   }
-
                   setEditingTaskId(null);
 
                   setTaskTitle('');
                   setTaskTime(new Date());
+                  setTaskDate(new Date());
                   setRepeatDaily(true);
                   setNotificationEnabled(true);
                   setModalVisible(false);
