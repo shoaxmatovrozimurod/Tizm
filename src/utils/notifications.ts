@@ -75,7 +75,9 @@ export async function scheduleTaskNotification(
 
     const [hours, minutes] = time.split(':').map(Number);
 
-    const date = new Date();
+    const date = scheduledDate
+        ? new Date(`${scheduledDate}T00:00:00`)
+        : new Date();
     date.setHours(hours, minutes, 0, 0);
 
     await cancelTaskNotification(taskId);
