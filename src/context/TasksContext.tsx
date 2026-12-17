@@ -598,7 +598,8 @@ export function TasksProvider({
         time: string,
         repeatDaily: boolean,
         notificationEnabled: boolean,
-        category?: TaskCategory
+        category?: TaskCategory,
+        scheduledDate?: string
     ) {
         if (!ready || !title.trim()) return;
         if (notificationEnabled) {
