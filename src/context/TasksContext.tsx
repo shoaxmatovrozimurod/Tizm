@@ -620,6 +620,7 @@ export function TasksProvider({
                         ...task,
                         title: title.trim(),
                         time,
+                        scheduledDate: scheduledDate ?? task.scheduledDate,
                         category: category ?? task.category ?? 'other',
                         repeatDaily,
                         notificationEnabled,
