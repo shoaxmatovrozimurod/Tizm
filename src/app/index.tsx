@@ -93,8 +93,13 @@ export default function HomeScreen() {
   const [taskCategory, setTaskCategory] =
     useState<TaskCategory>('other');
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+
   const [taskTime, setTaskTime] = useState(new Date());
   const [showTimePicker, setShowTimePicker] = useState(false);
+
+  const [taskDate, setTaskDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
   const [repeatDaily, setRepeatDaily] = useState(true);
   const [notificationEnabled, setNotificationEnabled] = useState(true);
 
@@ -656,7 +661,7 @@ export default function HomeScreen() {
                 </Text>
               </TouchableOpacity>
             </View>
-          
+
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
@@ -782,6 +787,56 @@ export default function HomeScreen() {
                   color={colors.secondary}
                 />
               </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowDatePicker(true)}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  paddingVertical: 14,
+                }}
+              >
+                <MaterialIcons
+                  name="calendar-today"
+                  size={28}
+                  color={colors.active}
+                />
+
+                <Text
+                  style={{
+                    fontSize: 22,
+                    fontWeight: '600',
+                    color: colors.text,
+                    flex: 1,
+                  }}
+                >
+                  {String(taskDate.getDate()).padStart(2, '0')}.
+                  {String(taskDate.getMonth() + 1).padStart(2, '0')}.
+                  {taskDate.getFullYear()}
+                </Text>
+
+                <MaterialIcons
+                  name="keyboard-arrow-down"
+                  size={26}
+                  color={colors.secondary}
+                />
+              </TouchableOpacity>
+
+              {showDatePicker && (
+                <DateTimePicker
+                  value={taskDate}
+                  mode="date"
+                  display="default"
+                  minimumDate={new Date(new Date().setHours(0, 0, 0, 0))}
+                  onChange={(event, selectedDate) => {
+                    setShowDatePicker(false);
+
+                    if (event.type === 'set' && selectedDate) {
+                      setTaskDate(selectedDate);
+                    }
+                  }}
+                />
+              )}
 
               {showTimePicker && (
                 <DateTimePicker

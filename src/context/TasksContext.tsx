@@ -3,6 +3,7 @@ import {
     createContext,
     useContext,
     useEffect,
+    useRef,
     useState,
     type ReactNode,
 } from 'react';
@@ -145,6 +146,7 @@ export function TasksProvider({
     const [records, setRecords] = useState<DailyRecord[]>([]);
     const [rewards, setRewards] = useState<Rewards>(initialRewards);
     const [ready, setReady] = useState(false);
+    const lastNotificationRefresh = useRef<string | null>(null);
     const [today, setToday] = useState(getLocalDate());
     const {
         scheduleItems,
@@ -177,6 +179,53 @@ export function TasksProvider({
             subscription.remove();
         };
     }, []);
+    useEffect(() => {
+        if (!ready) return;
+
+        async function refreshNotifications() {
+            const currentDate = getLocalDate();
+
+            if (lastNotificationRefresh.current === currentDate) {
+                return;
+            }
+
+            lastNotificationRefresh.current = currentDate;
+
+            try {
+                for (const task of tasks) {
+                    if (
+                        task.repeatDaily &&
+                        task.notificationEnabled &&
+                        task.scheduledDate
+                    ) {
+                        await scheduleTaskNotification(
+                            task.id,
+                            task.title,
+                            task.time,
+                            task.repeatDaily,
+                            task.scheduledDate
+                        );
+                    }
+                }
+            } catch (error) {
+                lastNotificationRefresh.current = null;
+                console.error(error);
+            }
+        }
+
+        refreshNotifications();
+
+        const subscription = AppState.addEventListener(
+            'change',
+            (state) => {
+                if (state === 'active') {
+                    refreshNotifications();
+                }
+            }
+        );
+
+        return () => subscription.remove();
+    }, [ready, tasks, today]);
 
     const todayDate = new Date(`${today}T12:00:00`);
 
