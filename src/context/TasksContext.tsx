@@ -82,7 +82,8 @@ type TasksContextType = {
         time: string,
         repeatDaily: boolean,
         notificationEnabled: boolean,
-        category?: TaskCategory
+        category?: TaskCategory,
+        scheduledDate?: string
     ) => void;
     records: DailyRecord[];
     rewards: Rewards;
