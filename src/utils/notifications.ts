@@ -66,7 +66,8 @@ export async function scheduleTaskNotification(
     taskId: string,
     title: string,
     time: string,
-    repeatDaily: boolean
+    repeatDaily: boolean,
+    scheduledDate?: string
 ) {
     const granted = await requestNotificationPermission();
 
