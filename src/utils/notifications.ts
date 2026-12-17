@@ -69,30 +69,57 @@ export async function scheduleTaskNotification(
     repeatDaily: boolean,
     scheduledDate?: string
 ) {
+    await cancelTaskNotification(taskId);
+
     const granted = await requestNotificationPermission();
 
     if (!granted) return false;
 
     const [hours, minutes] = time.split(':').map(Number);
 
+    const now = new Date();
+
     const date = scheduledDate
         ? new Date(`${scheduledDate}T00:00:00`)
         : new Date();
+
     date.setHours(hours, minutes, 0, 0);
 
-    await cancelTaskNotification(taskId);
+    const tomorrow = new Date();
+    tomorrow.setHours(24, 0, 0, 0);
 
-    if (!repeatDaily && date <= new Date()) {
+    const content = {
+        title: 'Hozirkku.',
+        body: title,
+        sound: 'default',
+    };
+
+    if (repeatDaily && date >= tomorrow) {
+        for (let i = 0; i < 28; i++) {
+            const notificationDate = new Date(date);
+            notificationDate.setDate(date.getDate() + i);
+
+            await Notifications.scheduleNotificationAsync({
+                identifier: `task-${taskId}-date-${i}`,
+                content,
+                trigger: {
+                    type: Notifications.SchedulableTriggerInputTypes.DATE,
+                    date: notificationDate,
+                    channelId: 'tasks',
+                },
+            });
+        }
+
+        return true;
+    }
+
+    if (!repeatDaily && date <= now) {
         return false;
     }
 
     await Notifications.scheduleNotificationAsync({
         identifier: `task-${taskId}`,
-        content: {
-            title: 'Hozirkku.',
-            body: title,
-            sound: 'default',
-        },
+        content,
         trigger: repeatDaily
             ? {
                 type: Notifications.SchedulableTriggerInputTypes.DAILY,
@@ -102,7 +129,7 @@ export async function scheduleTaskNotification(
             }
             : {
                 type: Notifications.SchedulableTriggerInputTypes.DATE,
-                date: date,
+                date,
                 channelId: 'tasks',
             },
     });
