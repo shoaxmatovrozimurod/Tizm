@@ -609,7 +609,9 @@ export function TasksProvider({
                 taskId,
                 title.trim(),
                 time,
-                repeatDaily
+                repeatDaily,
+                scheduledDate ??
+                tasks.find((task) => task.id === taskId)?.scheduledDate
             ).catch(console.error);
         } else {
             cancelTaskNotification(taskId).catch(console.error);
