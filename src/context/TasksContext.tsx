@@ -302,10 +302,15 @@ export function TasksProvider({
                 .map((date) => ({
                     date,
                     taskIds: tasks
-                        .filter((task) =>
-                            task.repeatDaily &&
-                            getLocalDate(new Date(task.createdAt)) <= date
-                        )
+                        .filter((task) => {
+                            const taskDate =
+                                task.scheduledDate ??
+                                getLocalDate(new Date(task.createdAt));
+
+                            return task.repeatDaily
+                                ? taskDate <= date
+                                : taskDate === date;
+                        })
                         .map((task) => task.id),
                     completedTaskIds: [],
                 }));
