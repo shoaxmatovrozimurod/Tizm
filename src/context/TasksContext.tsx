@@ -516,7 +516,8 @@ export function TasksProvider({
                 newTask.id,
                 newTask.title,
                 newTask.time,
-                newTask.repeatDaily
+                newTask.repeatDaily,
+                newTask.scheduledDate
             ).catch(console.error);
         }
     }
