@@ -494,6 +494,7 @@ export function TasksProvider({
             id: Date.now().toString() + Math.random().toString(36).slice(2),
             title: title.trim(),
             time,
+            scheduledDate: scheduledDate ?? getLocalDate(),
             category,
             repeatDaily,
             notificationEnabled,
