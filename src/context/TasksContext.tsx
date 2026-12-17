@@ -1,15 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AppState } from 'react-native';
-import { useSchedule } from './ScheduleContext';
-import { useSettings } from './SettingsContext';
-import { getAcademicWeek } from '../utils/academicWeek';
-import { calculateStreak } from '../utils/streak';
-import { calculateTaskRewards } from '../utils/rewards';
-import { getUnlockedAchievements } from '../utils/achievements';
-import {
-    scheduleTaskNotification,
-    cancelTaskNotification,
-} from '../utils/notifications';
 import {
     createContext,
     useContext,
@@ -17,6 +6,17 @@ import {
     useState,
     type ReactNode,
 } from 'react';
+import { AppState } from 'react-native';
+import { getAcademicWeek } from '../utils/academicWeek';
+import { getUnlockedAchievements } from '../utils/achievements';
+import {
+    cancelTaskNotification,
+    scheduleTaskNotification,
+} from '../utils/notifications';
+import { calculateTaskRewards } from '../utils/rewards';
+import { calculateStreak } from '../utils/streak';
+import { useSchedule } from './ScheduleContext';
+import { useSettings } from './SettingsContext';
 
 export type TaskCategory =
     | 'education'
@@ -32,6 +32,7 @@ export type Task = {
     id: string;
     title: string;
     time: string;
+    scheduledDate?: string;
     category?: TaskCategory;
     repeatDaily: boolean;
     notificationEnabled: boolean;
@@ -92,7 +93,8 @@ type TasksContextType = {
         time: string,
         repeatDaily: boolean,
         notificationEnabled: boolean,
-        category?: TaskCategory
+        category?: TaskCategory,
+        scheduledDate?: string
     ) => void;
 };
 
@@ -483,7 +485,8 @@ export function TasksProvider({
         time: string,
         repeatDaily: boolean,
         notificationEnabled: boolean,
-        category: TaskCategory = 'other'
+        category: TaskCategory = 'other',
+        scheduledDate?: string
     ) {
         if (!ready || !title.trim()) return;
 
