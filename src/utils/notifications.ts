@@ -138,9 +138,21 @@ export async function scheduleTaskNotification(
 }
 
 export async function cancelTaskNotification(taskId: string) {
-    await Notifications.cancelScheduledNotificationAsync(
-        `task-${taskId}`
-    );
+    const notifications =
+        await Notifications.getAllScheduledNotificationsAsync();
+
+    const identifier = `task-${taskId}`;
+
+    for (const notification of notifications) {
+        if (
+            notification.identifier === identifier ||
+            notification.identifier.startsWith(`${identifier}-date-`)
+        ) {
+            await Notifications.cancelScheduledNotificationAsync(
+                notification.identifier
+            );
+        }
+    }
 }
 export async function cancelScheduleNotifications(
     scheduleId: string
