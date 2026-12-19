@@ -74,6 +74,7 @@ type TasksContextType = {
     tasks: Task[];
     today: string;
     todayTasks: Task[];
+    upcomingTasks: Task[];
     completedTaskIds: string[];
     toggleTask: (taskId: string) => void;
     deleteTask: (taskId: string) => void;
@@ -270,6 +271,26 @@ export function TasksProvider({
         }),
         ...todayScheduleTasks,
     ].sort((a, b) => a.time.localeCompare(b.time));
+    const upcomingTasks = tasks
+        .filter((task) => {
+            const taskDate =
+                task.scheduledDate ??
+                getLocalDate(new Date(task.createdAt));
+
+            return taskDate > today;
+        })
+        .sort((a, b) => {
+            const dateA =
+                a.scheduledDate ??
+                getLocalDate(new Date(a.createdAt));
+
+            const dateB =
+                b.scheduledDate ??
+                getLocalDate(new Date(b.createdAt));
+
+            return dateA.localeCompare(dateB) ||
+                a.time.localeCompare(b.time);
+        });
     const todayRecord = records.find(
         (record) => record.date === today
     );
@@ -689,6 +710,7 @@ export function TasksProvider({
                 tasks,
                 today,
                 todayTasks,
+                upcomingTasks,
                 completedTaskIds,
                 records,
                 rewards,
