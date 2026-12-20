@@ -416,7 +416,7 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={{ marginTop: 24, gap: 12 }}>
-            {todayTasks.map((task) => (
+            {sortedTasks.map((task) => (
               <View
                 key={task.id}
                 style={{
