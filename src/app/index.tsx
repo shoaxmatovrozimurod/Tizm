@@ -408,7 +408,13 @@ export default function HomeScreen() {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  backgroundColor: isDark ? '#202020' : '#FFFFFF',
+                  backgroundColor: currentTask?.id === task.id
+                    ? (isDark ? '#332B14' : '#FFF4CC')
+                    : (isDark ? '#202020' : '#FFFFFF'),
+                  borderWidth: 1.5,
+                  borderColor: currentTask?.id === task.id
+                    ? '#FFC107'
+                    : 'transparent',
                   borderRadius: 16,
                   padding: 16,
                   gap: 14,
