@@ -163,7 +163,7 @@ export default function HomeScreen() {
                 setTaskTitle('');
                 setTaskCategory('other');
                 setTaskTime(new Date());
-                // setTaskDate(new Date());
+                setTaskDate(new Date());
                 setRepeatDaily(true);
                 setNotificationEnabled(true);
                 setShowTimePicker(false);
