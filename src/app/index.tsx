@@ -86,6 +86,25 @@ export default function HomeScreen() {
 
     return () => clearInterval(timer);
   }, []);
+  const currentMinutes =
+    currentTime.getHours() * 60 + currentTime.getMinutes();
+
+  const currentTask = todayTasks
+    .filter((task) => {
+      if (completedTaskIds.includes(task.id)) return false;
+
+      const [hours, minutes] = task.time.split(':').map(Number);
+      const taskMinutes = hours * 60 + minutes;
+
+      if (task.endTime) {
+        const [endHours, endMinutes] = task.endTime.split(':').map(Number);
+        return currentMinutes >= taskMinutes &&
+          currentMinutes < endHours * 60 + endMinutes;
+      }
+
+      return currentMinutes >= taskMinutes;
+    })
+    .sort((a, b) => b.time.localeCompare(a.time))[0];
 
   const completedCount = todayTasks.filter((task) =>
     completedTaskIds.includes(task.id)
