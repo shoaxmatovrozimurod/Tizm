@@ -105,6 +105,20 @@ export default function HomeScreen() {
       return currentMinutes >= taskMinutes;
     })
     .sort((a, b) => b.time.localeCompare(a.time))[0];
+  const sortedTasks = [...todayTasks].sort((a, b) => {
+    const getPriority = (task: typeof a) => {
+      if (completedTaskIds.includes(task.id)) return 3;
+      if (currentTask?.id === task.id) return 0;
+
+      const [hours, minutes] = task.time.split(':').map(Number);
+      const taskMinutes = hours * 60 + minutes;
+
+      return taskMinutes <= currentMinutes ? 1 : 2;
+    };
+
+    return getPriority(a) - getPriority(b)
+      || a.time.localeCompare(b.time);
+  });
 
   const completedCount = todayTasks.filter((task) =>
     completedTaskIds.includes(task.id)
