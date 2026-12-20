@@ -2,7 +2,7 @@
 import { useSettings } from '@/context/SettingsContext';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -77,6 +77,15 @@ export default function HomeScreen() {
     updateTask,
   } = useTasks();
   const totalTasks = todayTasks.length;
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 10000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   const completedCount = todayTasks.filter((task) =>
     completedTaskIds.includes(task.id)
