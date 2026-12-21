@@ -119,7 +119,7 @@ export default function HomeScreen() {
   const sortedTasks = [...todayTasks].sort((a, b) => {
     const getPriority = (task: typeof a) => {
       if (completedTaskIds.includes(task.id)) return 3;
-      if (currentTask?.id === task.id) return 0;
+      if (currentTaskIds.includes(task.id)) return 0;
 
       const [hours, minutes] = task.time.split(':').map(Number);
       const taskMinutes = hours * 60 + minutes;
@@ -433,11 +433,11 @@ export default function HomeScreen() {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  backgroundColor: currentTask?.id === task.id
+                  backgroundColor: currentTaskIds.includes(task.id)
                     ? (isDark ? '#332B14' : '#FFF4CC')
                     : (isDark ? '#202020' : '#FFFFFF'),
                   borderWidth: 1.5,
-                  borderColor: currentTask?.id === task.id
+                  borderColor: currentTaskIds.includes(task.id)
                     ? '#FFC107'
                     : 'transparent',
                   borderRadius: 16,
