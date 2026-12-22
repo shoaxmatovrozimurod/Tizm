@@ -18,6 +18,7 @@ import { calculateTaskRewards } from '../utils/rewards';
 import { calculateStreak } from '../utils/streak';
 import { useSchedule } from './ScheduleContext';
 import { useSettings } from './SettingsContext';
+import { updateWidget } from '../widgets/updateWidget';
 
 export type TaskCategory =
     | 'education'
