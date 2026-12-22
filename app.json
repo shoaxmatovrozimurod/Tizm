@@ -36,7 +36,24 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      "react-native-android-widget"
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "TodayTasks",
+              "label": "Hozirkku — Bugungi vazifalar",
+              "description": "Bugungi vazifalar va kunlik progress",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "none",
+              "updatePeriodMillis": 0
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
