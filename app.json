@@ -49,7 +49,7 @@
               "targetCellWidth": 4,
               "targetCellHeight": 2,
               "resizeMode": "none",
-              "updatePeriodMillis": 0
+              "updatePeriodMillis": 1800000
             }
           ]
         }
