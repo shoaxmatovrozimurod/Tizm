@@ -81,7 +81,7 @@ export function TodayTasksWidget({
         {progress > 0 && (
           <FlexWidget
             style={{
-              width: `${progress}%`,
+              width: Math.round(230 * progress / 100),
               height: 4,
               backgroundColor: progressColor,
               borderRadius: 2,
