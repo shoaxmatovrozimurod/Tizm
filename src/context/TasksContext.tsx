@@ -301,6 +301,21 @@ export function TasksProvider({
     useEffect(() => {
         if (!ready || !scheduleReady || !settingsReady) return;
 
+        void updateWidget(todayTasks, completedTaskIds);
+
+    }, [
+        tasks,
+        records,
+        today,
+        scheduleItems,
+        weekReference,
+        ready,
+        scheduleReady,
+        settingsReady,
+    ]);
+    useEffect(() => {
+        if (!ready || !scheduleReady || !settingsReady) return;
+
         const taskIds = todayTasks.map((task) => task.id);
 
         setRecords((previous) => {
