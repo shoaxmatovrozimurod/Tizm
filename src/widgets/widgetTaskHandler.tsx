@@ -132,5 +132,16 @@ export async function widgetTaskHandler(
         );
     } catch (error) {
         console.warn('Widget handler:', error);
+
+        props.renderWidget(
+            <TodayTasksWidget
+                tasks={[]}
+                completed={0}
+                total={0}
+                language="uz"
+                isDark={true}
+                widgetWidth={props.widgetInfo.width}
+            />
+        );
     }
 }

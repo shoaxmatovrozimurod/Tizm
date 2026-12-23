@@ -102,41 +102,6 @@ export default function Onboarding({ onFinish }: Props) {
                                 {language.toUpperCase()} ▾
                             </Text>
                         </TouchableOpacity>
-
-                        {showLanguages && (
-                            <View style={{
-                                position: 'absolute',
-                                top: 24,
-                                left: 0,
-                                right: 0,
-                                backgroundColor: colors.background,
-                                borderRadius: 6,
-                                elevation: 5,
-                            }}>
-                                {languages
-                                    .filter(item => item.value !== language)
-                                    .map(item => (
-                                        <TouchableOpacity
-                                            key={item.value}
-                                            onPress={() => {
-                                                void setLanguage(item.value);
-                                                setShowLanguages(false);
-                                            }}
-                                            style={{
-                                                alignItems: 'center',
-                                                paddingVertical: 8,
-                                            }}
-                                        >
-                                            <Text style={{
-                                                color: colors.text,
-                                                fontSize: 15,
-                                            }}>
-                                                {item.value.toUpperCase()}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    ))}
-                            </View>
-                        )}
                     </View>
 
                     <TouchableOpacity onPress={onFinish}>

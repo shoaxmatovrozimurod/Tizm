@@ -10,11 +10,11 @@ export async function trackInstallation() {
   if (!supabase) return;
 
   try {
-    const consent = await AsyncStorage.getItem(
-      'hozirkku-analytics-consent'
-    );
+    // const consent = await AsyncStorage.getItem(
+    //   'hozirkku-analytics-consent'
+    // );
 
-    if (consent !== 'true') return;
+    // if (consent !== 'true') return;
     let installationId = await AsyncStorage.getItem(
       INSTALLATION_KEY
     );
