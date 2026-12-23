@@ -98,5 +98,20 @@
 "level10": "Tajribali",
 "tasks1000": "Afsona",
 "achievementLocked": "Yopiq",
-"achievementUnlocked": "Ochildi"
+"achievementUnlocked": "Ochildi",
+"widgetMoreTasks": "Yana {count} ta vazifa",
+"widgetAllCompleted": "Barcha vazifalar bajarildi!",
+"widgetNoTasks": "Bugun vazifalar yo‘q",
+"shareApp": "Ilovani ulashish",
+"shareAppMessage": "Hozirkku — kun tartibingni boshqar va maqsadlaringga erish! Ertaga emas. Keyin emas. Hozir.",
+"onboardingSkip": "O‘tkazish",
+"onboardingNext": "Keyingi",
+"onboardingStart": "Boshlash",
+"onboardingTitle1": "Kuningni boshqar",
+"onboardingDescription1": "Vazifalaringni rejalashtir va har kuningni unumli o‘tkaz.",
+"onboardingTitle2": "Vaqtingni qadrlagin",
+"onboardingDescription2": "Kun tartibing va dars jadvaling doimo bir joyda.",
+"onboardingTitle3": "O‘zingni rivojlantir",
+"onboardingDescription3": "XP, tangalar va yutuqlar bilan maqsadlaring sari qadam tashla.",
+"onboardingReplay": "Ilova bilan tanishish"
 }

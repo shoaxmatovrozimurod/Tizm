@@ -98,5 +98,20 @@
 "level10": "Опытный",
 "tasks1000": "Легенда",
 "achievementLocked": "Закрыто",
-"achievementUnlocked": "Открыто"
+"achievementUnlocked": "Открыто",
+"widgetMoreTasks": "Осталось задач: {count}",
+"widgetAllCompleted": "Все задачи выполнены!",
+"widgetNoTasks": "Сегодня нет задач",
+"shareApp": "Поделиться приложением",
+"shareAppMessage": "Hozirkku — управляй своим распорядком дня и достигай целей! Не завтра. Не потом. Сейчас.",
+"onboardingSkip": "Пропустить",
+"onboardingNext": "Далее",
+"onboardingStart": "Начать",
+"onboardingTitle1": "Управляй своим днём",
+"onboardingDescription1": "Планируй задачи и проводи каждый день продуктивно.",
+"onboardingTitle2": "Цени своё время",
+"onboardingDescription2": "Твой распорядок дня и расписание занятий в одном месте.",
+"onboardingTitle3": "Развивайся каждый день",
+"onboardingDescription3": "Достигай целей, получая XP, монеты и награды.",
+"onboardingReplay": "Знакомство с приложением"
 }

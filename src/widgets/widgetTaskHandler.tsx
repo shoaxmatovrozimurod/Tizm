@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
 import type { Task, DailyRecord } from '../context/TasksContext';
 import type { ScheduleItem } from '../context/ScheduleContext';
+import { Appearance } from 'react-native';
 import {
     getAcademicWeek,
     type WeekReference,
@@ -21,6 +22,8 @@ export async function widgetTaskHandler(
                 'hozirkku-records',
                 'hozirkku-schedule',
                 'academic-week-reference',
+                'language',
+                'theme',
             ])
         );
 
@@ -39,7 +42,18 @@ export async function widgetTaskHandler(
         const reference: WeekReference | null = JSON.parse(
             saved['academic-week-reference'] ?? 'null'
         );
+        const savedLanguage = saved['language'];
 
+        const language =
+            savedLanguage === 'ru' || savedLanguage === 'en'
+                ? savedLanguage
+                : 'uz';
+        const savedTheme = saved['theme'];
+
+        const isDark =
+            savedTheme === 'dark' ||
+            (savedTheme !== 'light' &&
+                Appearance.getColorScheme() === 'dark');
         const now = new Date();
 
         const localDate = (date: Date) =>
@@ -111,6 +125,9 @@ export async function widgetTaskHandler(
                 tasks={pending}
                 completed={todayTasks.length - pending.length}
                 total={todayTasks.length}
+                language={language}
+                isDark={isDark}
+                widgetWidth={props.widgetInfo.width}
             />
         );
     } catch (error) {

@@ -4,12 +4,18 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Share,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSettings } from '@/context/SettingsContext';
+import { useState } from 'react';
+import Onboarding from '@/components/Onboarding';
 
 export default function SettingsScreen() {
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
   const {
     language,
     theme,
@@ -29,7 +35,15 @@ export default function SettingsScreen() {
     border: isDark ? '#333333' : '#E5E5E5',
     active: isDark ? '#FFC107' : '#946200',
   };
-
+  async function shareApp() {
+    try {
+      await Share.share({
+        message: t.shareAppMessage,
+      });
+    } catch (error) {
+      console.warn('Share app:', error);
+    }
+  }
   const languages = [
     { value: 'uz', label: '🇺🇿  O‘zbekcha' },
     { value: 'ru', label: '🇷🇺  Русский' },
@@ -63,11 +77,35 @@ export default function SettingsScreen() {
       ]}
     >
       <ScrollView contentContainerStyle={styles.content}>
-        <Text
-          style={[styles.title, { color: colors.text }]}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 28,
+          }}
         >
-          {t.settings}
-        </Text>
+          <Text
+            style={[
+              styles.title,
+              { color: colors.text, marginBottom: 0 },
+            ]}
+          >
+            {t.settings}
+          </Text>
+
+          <TouchableOpacity
+            onPress={shareApp}
+            accessibilityLabel={t.shareApp}
+            style={{ padding: 10 }}
+          >
+            <MaterialIcons
+              name="share"
+              size={23}
+              color={colors.active}
+            />
+          </TouchableOpacity>
+        </View>
 
         {/* Til */}
         <View style={styles.sectionTitle}>
@@ -281,6 +319,41 @@ export default function SettingsScreen() {
             {t.automaticWeekChange}
           </Text>
         </View>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card },
+          ]}
+        >
+          <TouchableOpacity
+            onPress={shareApp}
+            style={styles.option}
+          >
+            <MaterialIcons
+              name="share"
+              size={26}
+              color={colors.active}
+            />
+
+            <Text
+              style={[
+                styles.optionText,
+                {
+                  color: colors.text,
+                  marginLeft: 12,
+                },
+              ]}
+            >
+              {t.shareApp}
+            </Text>
+
+            <MaterialIcons
+              name="chevron-right"
+              size={25}
+              color={colors.secondary}
+            />
+          </TouchableOpacity>
+        </View>
 
         {/* Ilova haqida */}
         <View style={styles.footer}>
@@ -301,8 +374,46 @@ export default function SettingsScreen() {
           >
             v1.0.0
           </Text>
+          <TouchableOpacity
+            onPress={() => setShowOnboarding(true)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingVertical: 10,
+            }}
+          >
+            <MaterialIcons
+              name="info-outline"
+              size={16}
+              color={colors.secondary}
+            />
+
+            <Text
+              style={{
+                fontSize: 14,
+                color: colors.secondary,
+              }}
+            >
+              {t.onboardingReplay}
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {showOnboarding && (
+        <Modal
+          visible={showOnboarding}
+          animationType="fade"
+          presentationStyle="fullScreen"
+          onRequestClose={() => setShowOnboarding(false)}
+        >
+          <Onboarding
+            onFinish={() => setShowOnboarding(false)}
+          />
+        </Modal>
+      )}
+
     </SafeAreaView>
   );
 }
