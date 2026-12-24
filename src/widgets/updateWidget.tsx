@@ -51,9 +51,9 @@ export async function updateWidget(
             isCurrent: task.id === currentTask?.id,
         }));
 
-        // widgetTasks.sort(
-        //     (a, b) => Number(b.isCurrent) - Number(a.isCurrent)
-        // );
+        widgetTasks.sort(
+            (a, b) => Number(b.isCurrent) - Number(a.isCurrent)
+        );
 
         await requestWidgetUpdate({
             widgetName: 'TodayTasks',
